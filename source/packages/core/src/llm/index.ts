@@ -6,3 +6,4 @@ export * from './openaiCompat.js';
 export * from './chain.js';
 export * from './cache.js';
 export * from './log.js';
+export * from './config.js';

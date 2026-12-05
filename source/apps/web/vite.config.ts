@@ -1,0 +1,49 @@
+import { loadEnv, type Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
+
+// The proxy is loaded through Vite's own module graph (core is TS source with .js specifiers).
+const MAX_RAW_BYTES = 9 * 1024 * 1024;
+const sourceDir = fileURLToPath(new URL('../..', import.meta.url));
+
+/** Dev-only middleware: POST /api/llm. Keys come from source/.env on the server, never the client. */
+function llmProxy(): Plugin {
+  return {
+    name: 'llm-proxy',
+    configureServer(server) {
+      const env = loadEnv(server.config.mode, sourceDir, '');
+      server.middlewares.use('/api/llm', (req, res) => {
+        const send = (status: number, body: unknown) => {
+          res.statusCode = status;
+          res.setHeader('content-type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return send(405, { error: 'BadRequest', message: 'POST only' });
+        const chunks: Buffer[] = [];
+        let size = 0;
+        let tooBig = false;
+        req.on('data', (c: Buffer) => {
+          size += c.length;
+          if (size > MAX_RAW_BYTES) tooBig = true;
+          else chunks.push(c);
+        });
+        req.on('end', async () => {
+          if (tooBig) return send(413, { error: 'PayloadTooLarge', message: 'Image is too large.' });
+          let body: unknown;
+          try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+          catch { return send(400, { error: 'BadRequest', message: 'Invalid JSON' }); }
+          const { handleLlmRequest } = await server.ssrLoadModule('/server/llmProxy.ts');
+          const r = await handleLlmRequest({ body, ip: req.socket.remoteAddress ?? '' }, env);
+          send(r.status, r.body);
+        });
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), llmProxy()],
+  test: { include: ['test/**/*.test.{ts,tsx}'] },
+});

@@ -1,0 +1,34 @@
+import { useState } from 'react';
+import type { ExtendedBill } from '@bill/core';
+import { SummaryCards } from '../components/SummaryCards';
+import { ChargesTable } from '../components/ChargesTable';
+import { TaxesTable } from '../components/TaxesTable';
+import { Readings } from '../components/Readings';
+import { Warnings } from '../components/Warnings';
+
+export function BillView({ bill, warnings, imageUrl, onReset }: {
+  bill: ExtendedBill; warnings: string[]; imageUrl: string; onReset: () => void;
+}) {
+  const [zoom, setZoom] = useState(false);
+  return (
+    <div className="mx-auto max-w-5xl p-4">
+      <button type="button" onClick={onReset} className="mb-4 text-sm font-medium text-emerald-700 underline">Decode another bill</button>
+      <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
+        <div className={zoom ? 'max-h-[80vh] overflow-auto rounded-xl border' : ''}>
+          <img
+            src={imageUrl} alt="Your bill" onClick={() => setZoom((z) => !z)}
+            className={`rounded-xl border border-slate-200 ${zoom ? 'max-w-none w-[200%] cursor-zoom-out' : 'w-full cursor-zoom-in'}`}
+          />
+          <p className="mt-1 text-xs text-slate-500">Tap the image to zoom.</p>
+        </div>
+        <div className="space-y-5">
+          <SummaryCards bill={bill} />
+          <Warnings warnings={warnings} />
+          <ChargesTable rows={bill.charges} total={bill.total_charges} />
+          <TaxesTable rows={bill.taxes} total={bill.total_taxes} />
+          <Readings bill={bill} />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useState } from 'react';
+import { extractBill, type ExtendedBill } from '@bill/core';
+import { browserPrep } from './lib/browserPrep';
+import { browserProvider } from './lib/llmClient';
+import { Upload } from './screens/Upload';
+import { BillView } from './screens/BillView';
+import { ErrorBanner } from './components/ErrorBanner';
+
+type State =
+  | { s: 'idle' }
+  | { s: 'loading'; file: File; url: string }
+  | { s: 'error'; file: File; url: string; error: unknown }
+  | { s: 'done'; url: string; bill: ExtendedBill; warnings: string[] };
+
+export function App() {
+  const [st, setSt] = useState<State>({ s: 'idle' });
+
+  const run = useCallback(async (file: File, url: string) => {
+    setSt({ s: 'loading', file, url });
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const r = await extractBill({ bytes, mime: file.type || 'image/jpeg' }, { llm: browserProvider, prep: browserPrep });
+      setSt({ s: 'done', url, bill: r.bill, warnings: r.warnings });
+    } catch (error) {
+      setSt({ s: 'error', file, url, error });
+    }
+  }, []);
+
+  const onFile = (f: File) => run(f, URL.createObjectURL(f));
+  const onSample = async (id: string) => {
+    const blob = await (await fetch(`/samples/${id}`)).blob();
+    onFile(new File([blob], id, { type: blob.type || 'image/png' }));
+  };
+  const reset = () => setSt({ s: 'idle' });
+
+  useEffect(() => () => { if (st.s !== 'idle') URL.revokeObjectURL(st.url); }, [st]);
+
+  if (st.s === 'idle') return <Upload onFile={onFile} onSample={onSample} />;
+  if (st.s === 'done') return <BillView bill={st.bill} warnings={st.warnings} imageUrl={st.url} onReset={reset} />;
+  return (
+    <div className="mx-auto max-w-xl space-y-4 p-4">
+      <img src={st.url} alt="Your bill" className="max-h-80 w-full rounded-xl border object-contain" />
+      {st.s === 'loading'
+        ? <p role="status" className="animate-pulse text-center font-medium">Reading your bill…</p>
+        : <ErrorBanner error={st.error} onRetry={() => run(st.file, st.url)} />}
+      {st.s === 'error' && <button type="button" onClick={reset} className="text-sm underline">Choose a different photo</button>}
+    </div>
+  );
+}

@@ -16,7 +16,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "generate": "npm -w @bill/cli run generate --",
     "eval": "npm -w @bill/cli run eval --",
-    "check-submission": "npm -w @bill/cli run check-submission --"
+    "check-submission": "npm -w @bill/cli run check-submission --",
+    "dev:web": "npm -w @bill/web run dev"
   },
   "devDependencies": {
     "typescript": "7.0.2",
