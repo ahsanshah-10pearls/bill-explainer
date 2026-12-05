@@ -9,6 +9,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "csv-parse": "7.0.3",
+    "csv-stringify": "6.9.0",
     "zod": "4.6.7"
   }
 }
