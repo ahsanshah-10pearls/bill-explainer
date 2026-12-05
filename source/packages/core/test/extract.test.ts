@@ -48,10 +48,12 @@ const J = (o: unknown) => JSON.stringify(o);
 describe('getPrompt', () => {
   it('returns the latest extract prompt with spec rules and its version', () => {
     const p = getPrompt('extract');
-    expect(p.version).toBe('extract.v1');
+    expect(p.version).toBe('extract.v2');
     expect(p.text).toContain('Extract values as printed.');
     expect(p.text).toContain('"history"');
-    expect(getPrompt('extract', 'v1').text).toBe(p.text);
+    expect(getPrompt('extract', 'v2').text).toBe(p.text);
+    expect(getPrompt('extract', 'v1').version).toBe('extract.v1');
+    expect(getPrompt('extract', 'v1').text).not.toBe(p.text);
     expect(() => getPrompt('extract', 'v99')).toThrow();
   });
 });
@@ -62,7 +64,7 @@ describe('extractBill', () => {
     const r = await extractBill(input, { llm, prep });
     expect(r.bill).toEqual(bill());
     expect(r.warnings).toEqual([]);
-    expect(r.promptVersion).toBe('extract.v1');
+    expect(r.promptVersion).toBe(getPrompt('extract').version);
     expect(llm.calls).toHaveLength(1);
     expect(llm.calls[0]!.json).toBe(true);
     expect(llm.calls[0]!.parts.some((p) => 'image' in p)).toBe(true);
