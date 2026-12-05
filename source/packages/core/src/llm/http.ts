@@ -1,4 +1,4 @@
-import { ModelError, RateLimitedError } from './errors.js';
+import { ModelError, RateLimitedError, RequestTimeoutError } from './errors.js';
 import type { Transport } from './types.js';
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -49,7 +49,7 @@ export async function postJson(
     });
   } catch (e) {
     if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
-      throw new ModelError(`${label}: request timed out after ${timeoutMs} ms`, true);
+      throw new RequestTimeoutError(`${label}: request timed out after ${timeoutMs} ms`);
     }
     throw new ModelError(`${label}: network error: ${e instanceof Error ? e.message : String(e)}`, true);
   }

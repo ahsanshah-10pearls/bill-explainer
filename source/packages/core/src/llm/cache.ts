@@ -21,6 +21,7 @@ export function memoryCache(): CacheStore {
   return {
     async get(k) { return m.get(k); },
     async set(k, v) { m.set(k, v); },
+    async delete(k) { m.delete(k); },
   };
 }
 
@@ -35,6 +36,9 @@ export function withCache(p: Provider, store: CacheStore): Provider {
       const res = await p.generate(req);
       await store.set(key, res);
       return res;
+    },
+    async invalidate(req) {
+      await store.delete?.(await cacheKey(p.model, req));
     },
   };
 }

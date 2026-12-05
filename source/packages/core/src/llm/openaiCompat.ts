@@ -36,9 +36,9 @@ function toMessages(req: LlmRequest): unknown[] {
 }
 
 export function createOpenAICompat(opts: {
-  baseUrl: string; apiKey: string | undefined; model: string; transport: Transport; name: string;
+  baseUrl: string; apiKey: string | undefined; model: string; transport: Transport; name: string; timeoutMs?: number;
 }): Provider {
-  const { baseUrl, apiKey, model, transport, name } = opts;
+  const { baseUrl, apiKey, model, transport, name, timeoutMs } = opts;
   return {
     name,
     model,
@@ -52,7 +52,7 @@ export function createOpenAICompat(opts: {
       if (req.tools?.length) {
         body.tools = req.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
       }
-      const data = (await postJson(transport, `${baseUrl}/chat/completions`, { Authorization: `Bearer ${apiKey}` }, body, `${name} ${model}`)) as OaiResponse;
+      const data = (await postJson(transport, `${baseUrl}/chat/completions`, { Authorization: `Bearer ${apiKey}` }, body, `${name} ${model}`, timeoutMs)) as OaiResponse;
       if (data.error) throw new ModelError(`${name} ${model}: ${data.error.message ?? 'error in response body'}`, true);
       const msg = data.choices?.[0]?.message;
       const res: LlmResponse = { text: msg?.content ?? '', model: data.model ?? model };

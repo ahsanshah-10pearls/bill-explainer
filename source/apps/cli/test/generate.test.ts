@@ -29,7 +29,7 @@ function setup(ids: string[], exts: string[]) {
   return { dir, opts: { billsDir: bills, templatesDir: templates, outDir: out, logsDir: logs } };
 }
 
-function fakeLlm(opts: { failExtractionWhen?: (req: LlmRequest) => boolean; failAnswer?: boolean } = {}) {
+function fakeLlm(opts: { failExtractionWhen?: (req: LlmRequest) => boolean; failAnswer?: boolean; extractModel?: string; answerModel?: string } = {}) {
   const calls: LlmRequest[] = [];
   const llm: Provider = {
     name: 'fake', model: 'fake/m',
@@ -37,10 +37,10 @@ function fakeLlm(opts: { failExtractionWhen?: (req: LlmRequest) => boolean; fail
       calls.push(req);
       if (req.promptVersion.startsWith('extract')) {
         if (opts.failExtractionWhen?.(req)) throw new Error('boom');
-        return { text: JSON.stringify(bill), model: 'fake/m' };
+        return { text: JSON.stringify(bill), model: opts.extractModel ?? 'fake/m' };
       }
       if (opts.failAnswer) throw new Error('answer boom');
-      return { text: JSON.stringify(Object.fromEntries(QIDS.map((q) => [q, `Answer ${q}`]))), model: 'fake/m' };
+      return { text: JSON.stringify(Object.fromEntries(QIDS.map((q) => [q, `Answer ${q}`]))), model: opts.answerModel ?? 'fake/m' };
     },
   };
   return { llm, calls };
@@ -117,5 +117,79 @@ describe('runGenerate', () => {
     writeFileSync(join(opts.templatesDir, 'level1.csv'), 'bill_id,json\nKESC_0001,\nKESC_0009,\n');
     const { llm } = fakeLlm();
     await expect(runGenerate(opts, { llm, prep, ...quiet })).resolves.toMatchObject({ failedExtraction: ['KESC_0009'] });
+  });
+
+  it('records the actual extract and answer model per bill', async () => {
+    const { opts } = setup(['KESC_0001'], ['.png']);
+    const ex = fakeLlm({ extractModel: 'ex-model' });
+    const an = fakeLlm({ answerModel: 'an-model' });
+    const logs: string[] = [];
+    await runGenerate(opts, { llm: ex.llm, answerLlm: an.llm, prep, ...quiet, log: (x) => logs.push(x) });
+    // extraction went to the extraction chain, answering to the answer chain
+    expect(ex.calls.every((c) => c.promptVersion.startsWith('extract'))).toBe(true);
+    expect(an.calls.every((c) => c.promptVersion.startsWith('answer'))).toBe(true);
+    expect(an.calls.length).toBe(1);
+    const f = readdirSync(opts.logsDir).find((x) => x.startsWith('generate-'))!;
+    const rep = JSON.parse(readFileSync(join(opts.logsDir, f), 'utf8'));
+    expect(rep.bills.KESC_0001.extractModel).toBe('ex-model');
+    expect(rep.bills.KESC_0001.answerModel).toBe('an-model');
+    expect(logs.join('\n')).toMatch(/ex-model/);
+    expect(logs.join('\n')).toMatch(/an-model/);
+  });
+
+  it('--refresh bypasses the cache read for the named bills only', async () => {
+    const { opts } = setup(['KESC_0001', 'LESCO_0002'], ['.png', '.png']);
+    const { llm, calls } = fakeLlm();
+    const cached = withCache(llm, memoryCache());
+    await runGenerate(opts, { llm: cached, prep, ...quiet });
+    const first = calls.length;
+    await runGenerate({ ...opts, refresh: ['KESC_0001'] }, { llm: cached, prep, ...quiet });
+    expect(calls.length).toBe(first + 2);
+  });
+
+  it('guard: unapproved extraction model fails the bill and evicts its cache entry', async () => {
+    const { opts } = setup(['KESC_0001', 'LESCO_0002'], ['.png', '.png']);
+    let model = 'qwen/bad';
+    const calls: LlmRequest[] = [];
+    const base = fakeLlm();
+    const llm: Provider = {
+      name: 'f', model: 'f',
+      async generate(req) {
+        calls.push(req);
+        const r = await base.llm.generate(req);
+        return req.promptVersion.startsWith('extract') ? { ...r, model } : r;
+      },
+    };
+    const cached = withCache(llm, memoryCache());
+    const errs: string[] = [];
+    const r = await runGenerate(
+      { ...opts, approvedExtractModels: ['good-model'] },
+      { llm: cached, prep, ...quiet, warn: (s) => errs.push(s) },
+    ).catch((e) => e);
+    expect(r).toBeInstanceOf(AllBillsFailedError); // both bills used the bad model
+    expect(errs.join('\n')).toMatch(/extracted by qwen\/bad, not approved, rerun later/);
+    // rerun with a good model: extraction must be retried (cache was evicted)
+    model = 'good-model';
+    const before = calls.filter((c) => c.promptVersion.startsWith('extract')).length;
+    const ok = await runGenerate({ ...opts, approvedExtractModels: ['good-model'] }, { llm: cached, prep, ...quiet });
+    expect(ok.failedExtraction).toEqual([]);
+    expect(calls.filter((c) => c.promptVersion.startsWith('extract')).length).toBeGreaterThan(before);
+  });
+
+  it('guard: unset accepts anything; partial guard failure still writes files', async () => {
+    const { opts } = setup(['KESC_0001', 'LESCO_0002'], ['.png', '.png']);
+    const base = fakeLlm();
+    let n = 0;
+    const llm: Provider = {
+      name: 'f', model: 'f',
+      async generate(req) {
+        const r = await base.llm.generate(req);
+        if (!req.promptVersion.startsWith('extract')) return r;
+        return { ...r, model: ++n === 1 ? 'good' : 'bad' };
+      },
+    };
+    const r = await runGenerate({ ...opts, approvedExtractModels: ['good'] }, { llm, prep, ...quiet });
+    expect(r.failedExtraction).toEqual(['LESCO_0002']);
+    expect(existsSync(join(opts.outDir, 'level1.csv'))).toBe(true);
   });
 });

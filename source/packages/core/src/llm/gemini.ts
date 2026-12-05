@@ -32,8 +32,8 @@ function toContents(req: LlmRequest): unknown[] {
   return out;
 }
 
-export function createGemini(opts: { apiKey: string | undefined; model: string; transport: Transport }): Provider {
-  const { apiKey, model, transport } = opts;
+export function createGemini(opts: { apiKey: string | undefined; model: string; transport: Transport; timeoutMs?: number }): Provider {
+  const { apiKey, model, transport, timeoutMs } = opts;
   return {
     name: 'gemini',
     model,
@@ -46,7 +46,7 @@ export function createGemini(opts: { apiKey: string | undefined; model: string; 
       if (req.json) body.generationConfig = { responseMimeType: 'application/json' };
       if (req.tools?.length) body.tools = [{ functionDeclarations: req.tools }];
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const data = (await postJson(transport, url, { 'x-goog-api-key': apiKey }, body, `gemini ${model}`)) as GeminiResponse;
+      const data = (await postJson(transport, url, { 'x-goog-api-key': apiKey }, body, `gemini ${model}`, timeoutMs)) as GeminiResponse;
       if (data.error) throw new ModelError(`gemini ${model}: ${data.error.message ?? 'error in response body'}`, true);
       const parts = data.candidates?.[0]?.content?.parts ?? [];
       const text = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');

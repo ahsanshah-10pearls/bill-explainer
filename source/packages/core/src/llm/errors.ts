@@ -17,6 +17,13 @@ export class ModelError extends Error {
     this.name = 'ModelError';
   }
 }
+/** A request timeout: not retried on the same provider (the chain moves to the next). */
+export class RequestTimeoutError extends ModelError {
+  constructor(message: string) {
+    super(message, false);
+    this.name = 'RequestTimeoutError';
+  }
+}
 export class SchemaInvalidError extends Error {
   constructor(message: string) {
     super(message);

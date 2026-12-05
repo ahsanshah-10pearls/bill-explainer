@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CacheStore, LlmResponse } from '@bill/core';
 
@@ -14,6 +14,9 @@ export function fileCache(dir: string): CacheStore {
     async set(k, v) {
       await mkdir(dir, { recursive: true });
       await writeFile(join(dir, `${k}.json`), JSON.stringify(v));
+    },
+    async delete(k) {
+      await rm(join(dir, `${k}.json`), { force: true });
     },
   };
 }

@@ -39,10 +39,13 @@ export interface Provider {
   name: string;
   model: string;
   generate(req: LlmRequest): Promise<LlmResponse>;
+  /** Cached providers only: drop the cache entry for this request. */
+  invalidate?(req: LlmRequest): Promise<void>;
 }
 export interface CacheStore {
   get(k: string): Promise<LlmResponse | undefined>;
   set(k: string, v: LlmResponse): Promise<void>;
+  delete?(k: string): Promise<void>;
 }
 export interface LogEntry {
   ts: string;

@@ -280,7 +280,7 @@ describe('hardening', () => {
     expect(sleeps).toEqual([]);
     expect(t2.calls).toHaveLength(1);
   });
-  it('passes an abort signal and maps timeouts to a retryable ModelError', async () => {
+  it('passes an abort signal and maps timeouts to a non-retryable ModelError', async () => {
     let signal: AbortSignal | undefined;
     const t: Transport = {
       fetch(_u, init) {
@@ -293,7 +293,33 @@ describe('hardening', () => {
     const e = (await postJson(t, 'https://x', {}, {}, 'lbl', 20).catch((x: unknown) => x)) as ModelError;
     expect(signal).toBeDefined();
     expect(e).toBeInstanceOf(ModelError);
-    expect(e.retryable).toBe(true);
+    expect(e.retryable).toBe(false);
     expect(e.message).toMatch(/timed out/);
+  });
+  it('a timeout is not retried on the same provider; chain moves to the next', async () => {
+    const hang: Transport = { fetch: (_u, init) => new Promise((_r, rej) => init.signal?.addEventListener('abort', () => rej(init.signal!.reason))) };
+    const t2 = fake([oaiOk]);
+    const a = createOpenAICompat({ name: 'a', baseUrl: 'https://a', apiKey: 'K', model: 'ma', transport: hang, timeoutMs: 20 });
+    const b = createOpenAICompat({ name: 'b', baseUrl: 'https://b', apiKey: 'K', model: 'mb', transport: t2 });
+    const sleeps: number[] = [];
+    const r = await createChain([a, b], { sleep: async (ms) => { sleeps.push(ms); } }).generate(req);
+    expect(r.text).toBe('hi');
+    expect(sleeps).toEqual([]);
+    expect(t2.calls).toHaveLength(1);
+  });
+  it('gemini accepts timeoutMs too', async () => {
+    const hang: Transport = { fetch: (_u, init) => new Promise((_r, rej) => init.signal?.addEventListener('abort', () => rej(init.signal!.reason))) };
+    const e = (await createGemini({ apiKey: 'K', model: 'g', transport: hang, timeoutMs: 20 }).generate(req).catch((x: unknown) => x)) as ModelError;
+    expect(e.message).toMatch(/timed out/);
+  });
+  it('withCache invalidate removes the entry', async () => {
+    let n = 0;
+    const p: Provider = { name: 'p', model: 'm', async generate() { n++; return { text: 'x', model: 'm' }; } };
+    const c = withCache(p, memoryCache());
+    await c.generate(req); await c.generate(req);
+    expect(n).toBe(1);
+    await c.invalidate!(req);
+    await c.generate(req);
+    expect(n).toBe(2);
   });
 });

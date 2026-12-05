@@ -5,7 +5,7 @@ import { checkSubmission } from './submission/check.js';
 import { AllBillsFailedError, runEval } from './commands/eval.js';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { withCache, withLog } from '@bill/core';
-import { buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
+import { buildAnswerProvidersFromEnv, buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
 import { fileCache } from './llm/fileCache.js';
 import { runGenerate } from './commands/generate.js';
 import { sharpPrep } from './image/sharp.js';
@@ -60,25 +60,30 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (cmd === 'generate') {
-    const { values } = parseArgs({ args: rest, options: { bills: { type: 'string' }, templates: { type: 'string' }, out: { type: 'string' } } });
+    const { values } = parseArgs({ args: rest, options: { bills: { type: 'string' }, templates: { type: 'string' }, out: { type: 'string' }, refresh: { type: 'string' } } });
     const base = process.env.INIT_CWD ?? process.cwd();
     loadEnv(resolve(base, '.env'));
     mkdirSync(resolve(base, 'logs/llm'), { recursive: true });
     const logFile = resolve(base, `logs/llm/${new Date().toISOString().slice(0, 10)}.jsonl`);
-    const llm = withCache(
-      withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
-      fileCache(resolve(base, '.cache/llm')),
-    );
+    const cache = fileCache(resolve(base, '.cache/llm'));
+    const sink = (e: unknown) => appendFileSync(logFile, JSON.stringify(e) + '\n');
+    const llm = withCache(withLog(buildProvidersFromEnv(process.env, fetchTransport), sink), cache);
+    const answerLlm = withCache(withLog(buildAnswerProvidersFromEnv(process.env, fetchTransport), sink), cache);
+    const list = (v: string | undefined) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
     try {
-      await runGenerate(
+      const r = await runGenerate(
         {
           billsDir: resolve(base, values.bills ?? '../data/test/bills'),
           templatesDir: resolve(base, values.templates ?? '../data/test/csv'),
           outDir: resolve(base, values.out ?? '../output'),
           logsDir: resolve(base, 'logs'),
+          refresh: list(values.refresh),
+          approvedExtractModels: list(process.env.SUBMISSION_EXTRACT_MODELS),
         },
-        { llm, prep: sharpPrep },
-      ).then((r) => console.log(`Done: ${r.failedExtraction.length} bills failed extraction, ${r.failedAnswering.length} failed answering.`));
+        { llm, answerLlm, prep: sharpPrep },
+      );
+      console.log(`Done: ${r.failedExtraction.length} bills failed extraction, ${r.failedAnswering.length} failed answering.`);
+      if (r.failedExtraction.length + r.failedAnswering.length > 0) return 1;
     } catch (e) {
       if (!(e instanceof AllBillsFailedError)) throw e;
       console.error(e.message);
@@ -87,7 +92,7 @@ async function main(argv: string[]): Promise<number> {
     }
     return 0;
   }
-  console.error('Usage: bill generate [--bills <dir>] [--templates <dir>] [--out <dir>] | bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');
+  console.error('Usage: bill generate [--bills <dir>] [--templates <dir>] [--out <dir>] [--refresh id,...] | bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');
   return 2;
 }
 

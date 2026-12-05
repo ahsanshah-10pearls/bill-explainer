@@ -24,14 +24,25 @@ export function specsFromEnv(env: Record<string, string | undefined>): ProviderS
   return [...specs, ...parseFallbackChain(env.FALLBACK_CHAIN)];
 }
 
+export function answerSpecsFromEnv(env: Record<string, string | undefined>): ProviderSpec[] {
+  const specs: ProviderSpec[] = [];
+  if (env.ANSWER_MODEL_PROVIDER && env.ANSWER_MODEL_NAME) specs.push({ provider: env.ANSWER_MODEL_PROVIDER, model: env.ANSWER_MODEL_NAME });
+  return [...specs, ...parseFallbackChain(env.ANSWER_FALLBACK_CHAIN)];
+}
+
+export function timeoutFromEnv(env: Record<string, string | undefined>): number {
+  const n = Number(env.LLM_TIMEOUT_MS);
+  return Number.isFinite(n) && n > 0 ? n : 60_000;
+}
+
 export function buildProvider(spec: ProviderSpec, env: Record<string, string | undefined>, transport: Transport): Provider {
   switch (spec.provider) {
     case 'gemini':
-      return createGemini({ apiKey: env.GEMINI_API_KEY, model: spec.model, transport });
+      return createGemini({ apiKey: env.GEMINI_API_KEY, model: spec.model, transport, timeoutMs: timeoutFromEnv(env) });
     case 'openrouter':
-      return createOpenAICompat({ name: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', apiKey: env.OPENROUTER_API_KEY, model: spec.model, transport });
+      return createOpenAICompat({ name: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', apiKey: env.OPENROUTER_API_KEY, model: spec.model, transport, timeoutMs: timeoutFromEnv(env) });
     case 'groq':
-      return createOpenAICompat({ name: 'groq', baseUrl: 'https://api.groq.com/openai/v1', apiKey: env.GROQ_API_KEY, model: spec.model, transport });
+      return createOpenAICompat({ name: 'groq', baseUrl: 'https://api.groq.com/openai/v1', apiKey: env.GROQ_API_KEY, model: spec.model, transport, timeoutMs: timeoutFromEnv(env) });
     default:
       throw new Error(`Unknown provider: ${spec.provider}`);
   }
@@ -39,6 +50,13 @@ export function buildProvider(spec: ProviderSpec, env: Record<string, string | u
 
 export function buildProvidersFromEnv(env: Record<string, string | undefined>, transport: Transport): Provider {
   return createChain(specsFromEnv(env).map((s) => buildProvider(s, env, transport)));
+}
+
+/** Answering chain: ANSWER_* vars, or the extraction chain when none are set. */
+export function buildAnswerProvidersFromEnv(env: Record<string, string | undefined>, transport: Transport): Provider {
+  const specs = answerSpecsFromEnv(env);
+  if (specs.length === 0) return buildProvidersFromEnv(env, transport);
+  return createChain(specs.map((s) => buildProvider(s, env, transport)));
 }
 
 export function loadEnv(path = '.env'): void {
