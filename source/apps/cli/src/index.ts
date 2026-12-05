@@ -2,6 +2,12 @@
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
 import { checkSubmission } from './submission/check.js';
+import { runEval } from './commands/eval.js';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { withCache, withLog } from '@bill/core';
+import { buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
+import { fileCache } from './llm/fileCache.js';
+import { sharpPrep } from './image/sharp.js';
 
 async function main(argv: string[]): Promise<number> {
   const [cmd, ...rest] = argv;
@@ -16,7 +22,37 @@ async function main(argv: string[]): Promise<number> {
     console.log(r.ok ? 'Submission check passed.' : `Submission check failed: ${r.errors.length} error(s).`);
     return r.ok ? 0 : 1;
   }
-  console.error('Usage: bill check-submission [--root <dir>] [--templates <dir>]');
+  if (cmd === 'eval') {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        prompt: { type: 'string' }, bills: { type: 'string' }, note: { type: 'string' },
+        'ground-truth': { type: 'string' }, images: { type: 'string' }, runs: { type: 'string' }, history: { type: 'string' },
+      },
+    });
+    const base = process.env.INIT_CWD ?? process.cwd();
+    loadEnv(resolve(base, '.env'));
+    mkdirSync(resolve(base, 'logs/llm'), { recursive: true });
+    const logFile = resolve(base, `logs/llm/${new Date().toISOString().slice(0, 10)}.jsonl`);
+    const llm = withCache(
+      withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
+      fileCache(resolve(base, '.cache/llm')),
+    );
+    await runEval(
+      {
+        groundTruthDir: resolve(base, values['ground-truth'] ?? 'eval/ground-truth'),
+        imagesDir: resolve(base, values.images ?? '../data/train/bills'),
+        runsDir: resolve(base, values.runs ?? 'eval/runs'),
+        historyFile: resolve(base, values.history ?? 'eval/HISTORY.md'),
+        ...(values.prompt ? { prompt: values.prompt } : {}),
+        ...(values.bills ? { bills: values.bills.split(',').map((s) => s.trim()).filter(Boolean) } : {}),
+        ...(values.note ? { note: values.note } : {}),
+      },
+      { llm, prep: sharpPrep },
+    );
+    return 0;
+  }
+  console.error('Usage: bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');
   return 2;
 }
 

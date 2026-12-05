@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "check-submission": "tsx src/index.ts check-submission"
+    "check-submission": "tsx src/index.ts check-submission",
+    "eval": "tsx src/index.ts eval"
   },
   "dependencies": {
     "@bill/core": "*",

@@ -6,3 +6,4 @@ export * from './llm/index.js';
 export * from './image/index.js';
 export * from './prompts/index.js';
 export * from './extract/index.js';
+export * from './eval/index.js';
