@@ -26,7 +26,13 @@ export function normalizeRawBill(raw: unknown): unknown {
   out = coerce(out, ['reading_date', 'issue_date', 'due_date'], parseDate);
   out = coerce(out, ['bill_month'], parseMonth);
   const amt = (r: Rec) => coerce(r, ['amount'], parseAmount);
-  if ('charges' in out) out.charges = mapArr(out.charges, amt);
+  if ('charges' in out) {
+    // Subsidies are always credits: force a negative sign whatever the model wrote.
+    out.charges = mapArr(out.charges, (r) => {
+      const c = amt(r);
+      return c.type === 'subsidy' && typeof c.amount === 'number' ? { ...c, amount: -Math.abs(c.amount) } : c;
+    });
+  }
   if ('taxes' in out) out.taxes = mapArr(out.taxes, amt);
   if ('history' in out) {
     out.history = mapArr(out.history, (r) => {

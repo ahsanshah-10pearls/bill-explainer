@@ -46,6 +46,11 @@ describe('providerFromBillId', () => {
 });
 
 describe('normalizeRawBill', () => {
+  it('forces subsidy charge amounts negative', () => {
+    const out = normalizeRawBill({ charges: [{ type: 'subsidy', amount: '500' }, { type: 'subsidy', amount: -20 }, { type: 'fpa', amount: 7 }] }) as any;
+    expect(out.charges.map((c: any) => c.amount)).toEqual([-500, -20, 7]);
+  });
+
   it('coerces numbers', () => {
     const out = normalizeRawBill({ units_consumed: '151', charges: [{ type: 'fixed', amount: '900.00' }] }) as any;
     expect(out.units_consumed).toBe(151);

@@ -140,6 +140,83 @@ describe('extractBill', () => {
   });
 });
 
+describe('extractBill fix round 1', () => {
+  const askText = (r: LlmRequest) => r.parts.map((p) => ('text' in p ? p.text : '')).join('\n');
+
+  it('rejects a re-read that empties charges and nulls total_charges', async () => {
+    const llm = fakeLlm([J(bill({ total_charges: 2800 })), J({ charges: [], total_charges: null })]);
+    const r = await extractBill(input, { llm, prep });
+    expect(llm.calls).toHaveLength(2);
+    expect(r.bill.total_charges).toBe(2800);
+    expect(r.bill.charges).toHaveLength(2);
+    expect(r.warnings.some((w) => w.includes('total_charges'))).toBe(true);
+  });
+
+  it('rejects a re-read that nulls a reading', async () => {
+    const llm = fakeLlm([J(bill({ units_consumed: 200 })), J({ previous_reading: null, units_consumed: 200 })]);
+    const r = await extractBill(input, { llm, prep });
+    expect(r.bill.previous_reading).toBe(8819);
+    expect(r.warnings).toHaveLength(1);
+  });
+
+  it('does not give the model computed values in the re-read ask', async () => {
+    const llm = fakeLlm([J(bill({ total_charges: 2800 })), J({ total_charges: 2860.62 })]);
+    await extractBill(input, { llm, prep });
+    const ask = askText(llm.calls[1]!);
+    expect(ask).not.toContain('2860.62');
+    expect(ask).not.toContain('2800');
+    expect(ask).toMatch(/exactly as printed/i);
+    expect(ask).toContain('total_charges');
+  });
+
+  it('makes no re-read for a LESCO bill whose partial charges differ from total_charges', async () => {
+    const lesco = bill({ charges: [{ type: 'subsidy', amount: -500 }, { type: 'fpa', amount: 120 }], total_charges: 4000 });
+    const llm = fakeLlm([J(lesco)]);
+    const r = await extractBill({ ...input, billId: 'LESCO_0005' }, { llm, prep });
+    expect(llm.calls).toHaveLength(1);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it('warns about missing keys that were filled', async () => {
+    const raw: Record<string, unknown> = { ...bill(), extras: { ...bill().extras } };
+    delete raw.arrears;
+    delete raw.tariff;
+    delete (raw.extras as Record<string, unknown>).notes;
+    const llm = fakeLlm([J(raw)]);
+    const r = await extractBill(input, { llm, prep });
+    expect(llm.calls).toHaveLength(1);
+    expect(r.bill.arrears).toBeNull();
+    expect(r.warnings).toEqual(['missing keys filled: tariff, arrears, extras.notes']);
+  });
+
+  it('treats more than 5 missing Level 1 keys as invalid and retries', async () => {
+    const llm = fakeLlm(['{}', J(bill())]);
+    const r = await extractBill(input, { llm, prep });
+    expect(llm.calls).toHaveLength(2);
+    expect(askText(llm.calls[1]!)).toMatch(/missing/i);
+    expect(r.bill).toEqual(bill());
+  });
+
+  it('throws when the response is {} twice', async () => {
+    await expect(extractBill(input, { llm: fakeLlm(['{}']), prep })).rejects.toBeInstanceOf(SchemaInvalidError);
+  });
+
+  it('fills missing keys inside history rows with null without a retry', async () => {
+    const raw = { ...bill(), history: [{ month: '2026-01', units: 140 }] };
+    const llm = fakeLlm([J(raw)]);
+    const r = await extractBill(input, { llm, prep });
+    expect(llm.calls).toHaveLength(1);
+    expect(r.bill.history[0]).toEqual({ month: '2026-01', units: 140, bill_amount: null, payment_amount: null, payment_date: null, status: null });
+  });
+
+  it('forces subsidy amounts negative', async () => {
+    const raw = bill({ charges: [{ type: 'energy', amount: 3360.62 }, { type: 'subsidy', amount: 500 }] });
+    const r = await extractBill(input, { llm: fakeLlm([J(raw)]), prep });
+    expect(r.bill.charges[1]).toEqual({ type: 'subsidy', amount: -500 });
+    expect(r.warnings).toEqual([]);
+  });
+});
+
 describe('checkConsistency', () => {
   it('flags readings that do not match units', () => {
     const issues = checkConsistency(bill({ previous_reading: 8819, current_reading: 8970, units_consumed: 200 }));
@@ -160,6 +237,12 @@ describe('checkConsistency', () => {
   it('tolerates ±1 PKR on sums', () => {
     expect(checkConsistency(bill({ total_charges: 2861.5 }))).toEqual([]);
     expect(checkConsistency(bill({ total_taxes: 571 }))).toHaveLength(1);
+  });
+
+  it('runs the charges sum check only for KE', () => {
+    expect(checkConsistency(bill({ provider: 'LESCO', total_charges: 2800 }))).toEqual([]);
+    expect(checkConsistency(bill({ provider: 'IESCO', total_charges: 2800 }))).toEqual([]);
+    expect(checkConsistency(bill({ provider: 'KE', total_charges: 2800 }))).toHaveLength(1);
   });
 
   it('skips sum checks for empty lists or null totals', () => {
