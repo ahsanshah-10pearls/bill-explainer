@@ -1,9 +1,10 @@
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { level1Csv, level2Csv, nullLevel1 } from '@bill/core';
+import { execFileSync } from 'node:child_process';
+import { nullLevel1 } from '@bill/core';
 import { checkSubmission } from '../src/submission/check.js';
 import { readLevel1Template, readLevel2Template, writeLevel1, writeLevel2 } from '../src/io/csv.js';
 
@@ -51,6 +52,29 @@ describe('csv file io', () => {
     expect(await readFile(p2, 'utf8')).toContain('"a\nb, c"');
     expect(await readLevel2Template(p2)).toEqual([{ bill_id: 'A', question_id: 'Q1', question: 'q, x' }]);
     expect(await readLevel2Template(join(templates, 'level2.csv'))).toHaveLength(4);
-    await writeFile(join(dir, 'x'), level1Csv([]) + level2Csv([]));
+  });
+});
+
+describe('.env check via git tracking', () => {
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, stdio: 'pipe' });
+  async function repo() {
+    const dir = await mkdtemp(join(tmpdir(), 'bill-git-'));
+    await cp(join(fx, 'good'), dir, { recursive: true });
+    git(dir, 'init', '-q');
+    await writeFile(join(dir, '.gitignore'), '.env\n');
+    await writeFile(join(dir, 'source/.env'), 'K=v\n');
+    return dir;
+  }
+  it('ignores an untracked, gitignored .env', async () => {
+    const dir = await repo();
+    const r = await checkSubmission(dir, templates);
+    expect(r.errors.join('\n')).not.toContain('.env must not be committed');
+    expect(r.ok).toBe(true);
+  });
+  it('flags a tracked .env', async () => {
+    const dir = await repo();
+    git(dir, 'add', '-f', 'source/.env');
+    const r = await checkSubmission(dir, templates);
+    expect(r.errors.join('\n')).toContain('.env must not be committed');
   });
 });

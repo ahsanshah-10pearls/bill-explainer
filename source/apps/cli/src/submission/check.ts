@@ -1,4 +1,7 @@
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, realpath } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { basename } from 'node:path';
 import { join } from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { Level1Schema } from '@bill/core';
@@ -13,6 +16,20 @@ const KEYS = [
 ];
 const README_SECTIONS = ['Setup', 'Run', 'AI usage', 'Design decisions', 'Limitations'];
 const PII = /\d{5}-\d{7}-\d|\d{10,}/;
+
+const run = promisify(execFile);
+
+/** Tracked .env paths when root is itself a git work tree top level; null otherwise. */
+async function trackedEnvFiles(root: string): Promise<string[] | null> {
+  try {
+    const top = (await run('git', ['-C', root, 'rev-parse', '--show-toplevel'])).stdout.trim();
+    if ((await realpath(top)) !== (await realpath(root))) return null;
+    const files = (await run('git', ['-C', root, 'ls-files', '-z'], { maxBuffer: 64 * 1024 * 1024 })).stdout.split('\0');
+    return files.filter((f) => basename(f) === '.env' && !f.startsWith('source/apps/cli/test/fixtures/'));
+  } catch {
+    return null;
+  }
+}
 
 const exists = (p: string) => access(p).then(() => true, () => false);
 
@@ -83,7 +100,10 @@ export async function checkSubmission(root: string, templatesDir: string): Promi
   }
 
   const src = join(root, 'source');
-  if (await exists(join(src, '.env'))) errors.push('source/.env must not be committed');
+  const tracked = await trackedEnvFiles(root);
+  if (tracked !== null) {
+    for (const f of tracked) errors.push(`${f}: .env must not be committed`);
+  } else if (await exists(join(src, '.env'))) errors.push('source/.env: .env must not be committed');
   if (!(await exists(join(src, '.env.example')))) errors.push('source/.env.example is missing');
   let readme: string | null = null;
   try {
