@@ -11,14 +11,30 @@ export interface StandardQuestion { question_id: string; question: string }
 
 type ParseResult = { ok: true; answers: Record<string, unknown> } | { ok: false; error: string };
 
-function parse(text: string): ParseResult {
+type Rec = Record<string, unknown>;
+const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Parse the batch reply into answers keyed by question_id. Tolerates one wrapping object ({"answers": {...}})
+ * and key case ("q1"). Fails when no requested id is present, so the caller retries.
+ */
+function parse(text: string, ids: string[]): ParseResult {
+  let v: unknown;
   try {
-    const v = parseJsonObject(text);
-    if (typeof v !== 'object' || v === null || Array.isArray(v)) return { ok: false, error: 'Response must be one JSON object.' };
-    return { ok: true, answers: v as Record<string, unknown> };
+    v = parseJsonObject(text);
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'parse error' };
+    return { ok: false, error: `Response was not valid JSON (${e instanceof Error ? e.message : 'parse error'}).` };
   }
+  if (!isRec(v)) return { ok: false, error: 'Response must be one JSON object.' };
+  const lower = (o: Rec): Rec => Object.fromEntries(Object.entries(o).map(([k, x]) => [k.trim().toLowerCase(), x]));
+  const hasAny = (o: Rec) => ids.some((id) => id.toLowerCase() in o);
+  let answers = lower(v);
+  if (!hasAny(answers)) {
+    const nested = Object.values(v).filter(isRec);
+    if (nested.length === 1) answers = lower(nested[0]!);
+  }
+  if (!hasAny(answers)) return { ok: false, error: `Response has none of the question ids (${ids.join(', ')}) as keys.` };
+  return { ok: true, answers };
 }
 
 /** Answer a list of standard questions about one bill in one JSON call (plus one retry if the JSON is invalid). */
@@ -33,20 +49,21 @@ export async function answerStandard(b: ExtendedBill, qs: StandardQuestion[], de
   const text = JSON.stringify({ ...billContext(b), facts, questions: qs.map(({ question_id, question }) => ({ question_id, question })) });
   const base: LlmRequest = { system: prompt.text, parts: [{ text }], json: true, promptVersion: prompt.version };
 
+  const ids = qs.map((q) => q.question_id);
   const first = await deps.llm.generate(base);
-  let parsed = parse(first.text);
+  let parsed = parse(first.text, ids);
   if (!parsed.ok) {
     const retry = await deps.llm.generate({
       ...base,
       history: [{ role: 'user', parts: base.parts }, { role: 'assistant', text: first.text }],
-      parts: [{ text: `Your reply was not valid JSON (${parsed.error}). Return only one JSON object mapping each question_id to its answer string.` }],
+      parts: [{ text: `Your previous reply could not be used: ${parsed.error} Return only one JSON object mapping each question_id to its answer string.` }],
     });
-    parsed = parse(retry.text);
+    parsed = parse(retry.text, ids);
   }
   const answers = parsed.ok ? parsed.answers : {};
   const out: Record<string, string> = {};
   for (const q of qs) {
-    const a = answers[q.question_id];
+    const a = answers[q.question_id.toLowerCase()];
     out[q.question_id] = typeof a === 'string' && a.trim() ? guardAnswer(a.trim()) : ANSWER_FALLBACK;
   }
   return out;

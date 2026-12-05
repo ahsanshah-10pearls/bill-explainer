@@ -16,6 +16,9 @@ math.import(
 );
 
 const ALLOWED_CHARS = /^[0-9a-z+\-*/().,% \t]+$/i;
+const MAX_LENGTH = 500;
+/** A digit or `)` directly before `(`, e.g. `2(3)` or `(1)(2)`; function calls follow a letter and stay allowed. */
+const IMPLICIT_MULTIPLY = /[\d.)]\s*\(/;
 const ALLOWED_NAMES = new Set(['round', 'min', 'max', 'abs']);
 
 /**
@@ -24,6 +27,8 @@ const ALLOWED_NAMES = new Set(['round', 'min', 'max', 'abs']);
  * The result is rounded to 12 significant digits to drop float noise.
  */
 export function calculate(expr: string): number {
+  if (expr.length > MAX_LENGTH) throw new Error(`Expression longer than ${MAX_LENGTH} characters`);
+  if (IMPLICIT_MULTIPLY.test(expr)) throw new Error('Implicit multiplication is not allowed; use *');
   if (!ALLOWED_CHARS.test(expr)) throw new Error('Only numbers, + - * / ( ) % and round, min, max, abs are allowed');
   for (const name of expr.match(/[a-z_]+/gi) ?? []) {
     if (!ALLOWED_NAMES.has(name)) throw new Error(`Unknown name: ${name}`);

@@ -93,6 +93,21 @@ describe('answerStandard', () => {
     expect(Object.values(out)).toEqual(Array(12).fill(ANSWER_FALLBACK));
   });
 
+  it('unwraps a single wrapping object and matches ids case-insensitively', async () => {
+    const llm = fakeLlm([{ text: JSON.stringify({ answers: { q1: 'One.', Q2: 'Two.' } }) }]);
+    const out = await answerStandard(ke0008, qs.slice(0, 3), { llm });
+    expect(llm.calls).toHaveLength(1);
+    expect(out).toEqual({ Q1: 'One.', Q2: 'Two.', Q3: ANSWER_FALLBACK });
+  });
+
+  it('retries when the JSON has none of the requested ids', async () => {
+    const llm = fakeLlm([{ text: '{"result": "ok", "note": "x"}' }, { text: '{"Q1": "One."}' }]);
+    const out = await answerStandard(ke0008, [qs[0]!], { llm });
+    expect(llm.calls).toHaveLength(2);
+    expect(userText(llm.calls[1]!)).toMatch(/none of the question ids/);
+    expect(out.Q1).toBe('One.');
+  });
+
   it('guards every answer', async () => {
     const out = await answerStandard(ke0008, [qs[0]!], { llm: fakeLlm([{ text: '{"Q1":"Your account 0400012345678 is standard."}' }]) });
     expect(out.Q1).toBe('Your account [redacted] is standard.');
@@ -119,6 +134,17 @@ describe('calculate', () => {
   ])('rejects %j', (e) => {
     expect(() => calculate(e)).toThrow();
   });
+  it.each(['2(3)', '2 (3)', '(1+2)(3)', '1.5(2)'])('rejects implicit multiplication %j', (e) => {
+    expect(() => calculate(e)).toThrow(/Implicit multiplication/);
+  });
+  it('allows function calls and explicit multiplication before (', () => {
+    expect(calculate('2 * (3 + 1) + round(1.234, 1)')).toBe(9.2);
+  });
+  it('caps the expression length at 500 characters', () => {
+    const ok = Array(250).fill('1').join('+'); // 499 chars
+    expect(calculate(ok)).toBe(250);
+    expect(() => calculate(ok + '+1')).toThrow(/longer than 500/);
+  });
   it('rejects non-finite results', () => {
     expect(() => calculate('1/0')).toThrow();
   });
@@ -130,6 +156,11 @@ describe('guardAnswer', () => {
   });
   it('redacts runs of 10 or more digits', () => {
     expect(guardAnswer('Ref 01234567890123 and 1234567890.')).toBe('Ref [redacted] and [redacted].');
+  });
+  it('keeps long decimals from calculate intact', () => {
+    expect(guardAnswer('about 16.6058351602% of the bill')).toBe('about 16.6058351602% of the bill');
+    expect(guardAnswer('a third is 0.333333333333')).toBe('a third is 0.333333333333');
+    expect(guardAnswer('meter 1234567890123 read')).toBe('meter [redacted] read');
   });
   it('leaves amounts, dates and short numbers alone', () => {
     const s = 'Pay PKR 3,430.24 by 2026-04-21; 151 units; PKR 32,561.48 a year; 123456789.';
