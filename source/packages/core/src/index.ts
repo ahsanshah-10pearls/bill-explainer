@@ -7,3 +7,4 @@ export * from './image/index.js';
 export * from './prompts/index.js';
 export * from './extract/index.js';
 export * from './eval/index.js';
+export * from './facts/index.js';
