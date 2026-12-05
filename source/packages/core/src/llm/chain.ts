@@ -1,6 +1,8 @@
 import { MissingApiKeyError, ModelError, RateLimitedError } from './errors.js';
 import type { LlmRequest, LlmResponse, Provider } from './types.js';
 
+const MAX_WAIT_MS = 10_000;
+
 export function createChain(
   providers: Provider[],
   opts: { retries?: number; sleep?: (ms: number) => Promise<void> } = {},
@@ -21,8 +23,10 @@ export function createChain(
             if (e instanceof MissingApiKeyError) break;
             const retryable = e instanceof RateLimitedError || (e instanceof ModelError && e.retryable);
             if (!retryable) break;
+            const retryAfter = e instanceof RateLimitedError ? e.retryAfterMs : 0;
+            // A long server-requested wait is not worth blocking on: go to the next provider.
+            if (retryAfter > MAX_WAIT_MS) break;
             if (n < tries - 1) {
-              const retryAfter = e instanceof RateLimitedError ? e.retryAfterMs : 0;
               await sleep(Math.max(retryAfter, 1000 * 2 ** n));
             }
           }

@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "check-submission": "tsx src/index.ts check-submission",
+    "generate": "tsx src/index.ts generate",
     "eval": "tsx src/index.ts eval"
   },
   "dependencies": {

@@ -14,7 +14,7 @@
     "pretest": "npm -w @bill/core run bundle-prompts",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "generate": "echo 'generate: not implemented yet' && exit 1",
+    "generate": "npm -w @bill/cli run generate --",
     "eval": "npm -w @bill/cli run eval --",
     "check-submission": "npm -w @bill/cli run check-submission --"
   },

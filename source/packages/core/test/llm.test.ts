@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createGemini, createOpenAICompat, createChain, withCache, withLog, memoryCache,
-  MissingApiKeyError, RateLimitedError, ModelError,
+  MissingApiKeyError, RateLimitedError, ModelError, postJson,
   type Transport, type LlmRequest, type LogEntry, type Provider,
 } from '../src/index.js';
 
@@ -264,5 +264,36 @@ describe('tool-call history', () => {
     await p.generate({ ...req, history });
     await p.generate({ ...req, history });
     expect(n).toBe(2);
+  });
+});
+
+describe('hardening', () => {
+  it('does not sleep on a long retry-after; moves straight to the next provider', async () => {
+    const t1 = fake([json({}, 429, { 'retry-after': '60' })]);
+    const t2 = fake([oaiOk]);
+    const a = createOpenAICompat({ name: 'a', baseUrl: 'https://a', apiKey: 'K', model: 'ma', transport: t1 });
+    const b = createOpenAICompat({ name: 'b', baseUrl: 'https://b', apiKey: 'K', model: 'mb', transport: t2 });
+    const sleeps: number[] = [];
+    const chain = createChain([a, b], { sleep: async (ms) => { sleeps.push(ms); } });
+    await chain.generate(req);
+    expect(t1.calls).toHaveLength(1);
+    expect(sleeps).toEqual([]);
+    expect(t2.calls).toHaveLength(1);
+  });
+  it('passes an abort signal and maps timeouts to a retryable ModelError', async () => {
+    let signal: AbortSignal | undefined;
+    const t: Transport = {
+      fetch(_u, init) {
+        signal = init.signal ?? undefined;
+        return new Promise((_res, rej) => {
+          init.signal?.addEventListener('abort', () => rej(init.signal!.reason));
+        });
+      },
+    };
+    const e = (await postJson(t, 'https://x', {}, {}, 'lbl', 20).catch((x: unknown) => x)) as ModelError;
+    expect(signal).toBeDefined();
+    expect(e).toBeInstanceOf(ModelError);
+    expect(e.retryable).toBe(true);
+    expect(e.message).toMatch(/timed out/);
   });
 });

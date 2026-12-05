@@ -7,6 +7,7 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { withCache, withLog } from '@bill/core';
 import { buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
 import { fileCache } from './llm/fileCache.js';
+import { runGenerate } from './commands/generate.js';
 import { sharpPrep } from './image/sharp.js';
 
 async function main(argv: string[]): Promise<number> {
@@ -58,7 +59,35 @@ async function main(argv: string[]): Promise<number> {
     }
     return 0;
   }
-  console.error('Usage: bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');
+  if (cmd === 'generate') {
+    const { values } = parseArgs({ args: rest, options: { bills: { type: 'string' }, templates: { type: 'string' }, out: { type: 'string' } } });
+    const base = process.env.INIT_CWD ?? process.cwd();
+    loadEnv(resolve(base, '.env'));
+    mkdirSync(resolve(base, 'logs/llm'), { recursive: true });
+    const logFile = resolve(base, `logs/llm/${new Date().toISOString().slice(0, 10)}.jsonl`);
+    const llm = withCache(
+      withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
+      fileCache(resolve(base, '.cache/llm')),
+    );
+    try {
+      await runGenerate(
+        {
+          billsDir: resolve(base, values.bills ?? '../data/test/bills'),
+          templatesDir: resolve(base, values.templates ?? '../data/test/csv'),
+          outDir: resolve(base, values.out ?? '../output'),
+          logsDir: resolve(base, 'logs'),
+        },
+        { llm, prep: sharpPrep },
+      ).then((r) => console.log(`Done: ${r.failedExtraction.length} bills failed extraction, ${r.failedAnswering.length} failed answering.`));
+    } catch (e) {
+      if (!(e instanceof AllBillsFailedError)) throw e;
+      console.error(e.message);
+      console.error('Every bill failed extraction; output files NOT written.');
+      return 1;
+    }
+    return 0;
+  }
+  console.error('Usage: bill generate [--bills <dir>] [--templates <dir>] [--out <dir>] | bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');
   return 2;
 }
 

@@ -37,7 +37,7 @@ function retryAfterMs(res: Response, body: string): number {
 
 /** POST JSON, classify failures into RateLimitedError / ModelError. Returns parsed JSON. */
 export async function postJson(
-  transport: Transport, url: string, headers: Record<string, string>, body: unknown, label: string,
+  transport: Transport, url: string, headers: Record<string, string>, body: unknown, label: string, timeoutMs = 120_000,
 ): Promise<unknown> {
   let res: Response;
   try {
@@ -45,8 +45,12 @@ export async function postJson(
       method: 'POST',
       headers: { 'content-type': 'application/json', ...headers },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
+    if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+      throw new ModelError(`${label}: request timed out after ${timeoutMs} ms`, true);
+    }
     throw new ModelError(`${label}: network error: ${e instanceof Error ? e.message : String(e)}`, true);
   }
   if (res.ok) {
