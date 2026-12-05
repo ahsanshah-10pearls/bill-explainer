@@ -4,3 +4,5 @@ export * from './normalize/index.js';
 export * from './csv/index.js';
 export * from './llm/index.js';
 export * from './image/index.js';
+export * from './prompts/index.js';
+export * from './extract/index.js';

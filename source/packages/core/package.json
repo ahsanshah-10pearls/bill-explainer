@@ -6,7 +6,12 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "bundle-prompts": "node scripts/bundle-prompts.mjs",
+    "pretest": "npm run bundle-prompts",
+    "test": "vitest run",
+    "pretypecheck": "npm run bundle-prompts",
+    "typecheck": "tsc -p tsconfig.json",
+    "prebuild": "npm run bundle-prompts"
   },
   "dependencies": {
     "csv-parse": "7.0.3",
