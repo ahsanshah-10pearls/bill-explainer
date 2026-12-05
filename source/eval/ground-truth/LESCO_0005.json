@@ -1,0 +1,179 @@
+{
+  "_verified": {
+    "by": "Syed Muhammad Ahsan Hameed",
+    "date": "2026-12-05"
+  },
+  "provider": "LESCO",
+  "tariff": "A-1b(03)T",
+  "sanctioned_load_kw": 10,
+  "bill_month": "2026-07",
+  "reading_date": "2026-07-17",
+  "issue_date": "2026-07-20",
+  "due_date": "2026-07-30",
+  "previous_reading": null,
+  "current_reading": null,
+  "units_consumed": null,
+  "charges": [],
+  "total_charges": 17367.77,
+  "taxes": [],
+  "total_taxes": 3358.23,
+  "current_bill": 20726,
+  "arrears": -75496,
+  "payable_within_due_date": -54770,
+  "payable_after_due_date": null,
+  "history": [
+    {
+      "month": "2025-07",
+      "units": 781,
+      "bill_amount": -35552,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-08",
+      "units": 225,
+      "bill_amount": -21364,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-09",
+      "units": -142,
+      "bill_amount": -22475,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-10",
+      "units": -176,
+      "bill_amount": -21274,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-11",
+      "units": -440,
+      "bill_amount": -20094,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-12",
+      "units": -162,
+      "bill_amount": -29501,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-01",
+      "units": 359,
+      "bill_amount": -8052,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-02",
+      "units": -809,
+      "bill_amount": -6686,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-03",
+      "units": -818,
+      "bill_amount": -38209,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-04",
+      "units": -402,
+      "bill_amount": -34226,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-05",
+      "units": -1955,
+      "bill_amount": -30243,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-06",
+      "units": -152,
+      "bill_amount": -75496,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    }
+  ],
+  "extras": {
+    "net_metering": {
+      "detected": true,
+      "evidence": [
+        "\"NET METERING CONNECTION\" printed in meter info",
+        "Four meter register rows",
+        "Negative units and CR amounts in bill history",
+        "Payable within due date printed as 54770CR (credit)"
+      ]
+    },
+    "fpa_reference_month": null,
+    "late_surcharges": [
+      {
+        "label": "L.P Surcharge upto 03/08/26",
+        "amount": 0,
+        "applies_from": "2026-07-31"
+      },
+      {
+        "label": "L.P Surcharge after 03/08/26",
+        "amount": 0,
+        "applies_from": "2026-08-04"
+      }
+    ],
+    "meter_rows": [
+      {
+        "previous": 11561,
+        "current": 12578,
+        "units": 1017,
+        "label": null
+      },
+      {
+        "previous": 3260,
+        "current": 3562,
+        "units": 302,
+        "label": null
+      },
+      {
+        "previous": 21822,
+        "current": 22859,
+        "units": 1037,
+        "label": null
+      },
+      {
+        "previous": 5,
+        "current": 5,
+        "units": null,
+        "label": null
+      }
+    ],
+    "printed_split": null,
+    "notes": [
+      "Payable after due date: NOT TO BE PAID",
+      "Grand total 54770CR = current bill 20726 + arrears -75496",
+      "Charges breakdown values are printed one row out of line with their labels on this scan",
+      "Tariff category: Domestic"
+    ]
+  }
+}

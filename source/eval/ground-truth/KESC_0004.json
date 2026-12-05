@@ -1,0 +1,227 @@
+{
+  "_verified": {
+    "by": "Syed Muhammad Ahsan Hameed",
+    "date": "2026-12-05"
+  },
+  "provider": "KE",
+  "tariff": "A1-R",
+  "sanctioned_load_kw": 10,
+  "bill_month": "2026-06",
+  "reading_date": "2026-06-25",
+  "issue_date": "2026-06-29",
+  "due_date": "2026-07-13",
+  "previous_reading": null,
+  "current_reading": null,
+  "units_consumed": 901,
+  "charges": [
+    {
+      "type": "fixed",
+      "amount": 3375
+    },
+    {
+      "type": "energy",
+      "amount": 26257.99
+    },
+    {
+      "type": "energy",
+      "amount": 6582.43
+    },
+    {
+      "type": "quarterly_adjustment",
+      "amount": -1442.74
+    },
+    {
+      "type": "quarterly_adjustment",
+      "amount": 61.1
+    },
+    {
+      "type": "fpa",
+      "amount": 354.19
+    },
+    {
+      "type": "surcharge",
+      "amount": 2910.04
+    }
+  ],
+  "total_charges": 38098.01,
+  "taxes": [
+    {
+      "type": "electricity_duty",
+      "amount": 520.85
+    },
+    {
+      "type": "gst",
+      "amount": 6951.39
+    }
+  ],
+  "total_taxes": 7472.24,
+  "current_bill": 45570.25,
+  "arrears": -91877.02,
+  "payable_within_due_date": 0,
+  "payable_after_due_date": 0,
+  "history": [
+    {
+      "month": "2025-06",
+      "units": 943,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-07",
+      "units": 637,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-08",
+      "units": 665,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-09",
+      "units": 555,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-10",
+      "units": 522,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-11",
+      "units": 143,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-12",
+      "units": 121,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-01",
+      "units": 114,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-02",
+      "units": 131,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-03",
+      "units": 187,
+      "bill_amount": 13564.05,
+      "payment_amount": 29351,
+      "payment_date": "2025-10-07",
+      "status": null
+    },
+    {
+      "month": "2026-04",
+      "units": 298,
+      "bill_amount": 18957.94,
+      "payment_amount": 27914,
+      "payment_date": "2025-11-06",
+      "status": null
+    },
+    {
+      "month": "2026-05",
+      "units": 599,
+      "bill_amount": 32842.35,
+      "payment_amount": 3531,
+      "payment_date": "2025-12-06",
+      "status": null
+    },
+    {
+      "month": "2026-06",
+      "units": 901,
+      "bill_amount": null,
+      "payment_amount": null,
+      "payment_date": null,
+      "status": null
+    }
+  ],
+  "extras": {
+    "net_metering": {
+      "detected": true,
+      "evidence": [
+        "Customer Type: NM",
+        "Net Metering Benefit Rs. -114,640.13 printed",
+        "Separate 'Import Energy' meter rows (Off Peak 1372.85 units, Peak 1.56 units)"
+      ]
+    },
+    "fpa_reference_month": "2026-04",
+    "late_surcharges": [
+      {
+        "label": "Amount payable 14-Jul-26 to 16-Jul-26",
+        "amount": 0,
+        "applies_from": "2026-07-14"
+      },
+      {
+        "label": "Amount payable after 16-Jul-26",
+        "amount": 0,
+        "applies_from": "2026-07-17"
+      }
+    ],
+    "meter_rows": [
+      {
+        "previous": 1163.29,
+        "current": 1923.73,
+        "units": 760.44,
+        "label": "Energy - Off Peak"
+      },
+      {
+        "previous": 402.35,
+        "current": 542.85,
+        "units": 140.5,
+        "label": "Energy - Peak"
+      },
+      {
+        "previous": 10865.55,
+        "current": 12238.4,
+        "units": 1372.85,
+        "label": "Import Energy Off Peak"
+      },
+      {
+        "previous": 4.97,
+        "current": 6.53,
+        "units": 1.56,
+        "label": "Import Energy Peak"
+      }
+    ],
+    "printed_split": {
+      "energy_pct": 83.6,
+      "taxes_pct": 16.4
+    },
+    "notes": [
+      "Net Metering Benefit -114,640.13 applied after current month charges",
+      "Opening balance -91,877.02; outstanding balance -160,946.90 (credit)",
+      "Billing history pay-dates (Oct-Dec 2025) are printed against bill months 03/26-05/26 as shown",
+      "Prosumer Regulations 2026 notice on message board"
+    ]
+  }
+}

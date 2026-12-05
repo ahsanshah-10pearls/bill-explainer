@@ -1,0 +1,173 @@
+{
+  "_verified": {
+    "by": "Syed Muhammad Ahsan Hameed",
+    "date": "2026-12-05"
+  },
+  "provider": "IESCO",
+  "tariff": "A-1A(01)",
+  "sanctioned_load_kw": 3,
+  "bill_month": "2026-09",
+  "reading_date": "2026-09-25",
+  "issue_date": "2026-09-26",
+  "due_date": "2026-10-08",
+  "previous_reading": 9301,
+  "current_reading": 9459,
+  "units_consumed": 158,
+  "charges": [
+    {
+      "type": "subsidy",
+      "amount": -3332
+    },
+    {
+      "type": "fpa",
+      "amount": 267
+    }
+  ],
+  "total_charges": 2770,
+  "taxes": [],
+  "total_taxes": 498,
+  "current_bill": 3267,
+  "arrears": 0,
+  "payable_within_due_date": 3535,
+  "payable_after_due_date": 3812,
+  "history": [
+    {
+      "month": "2025-09",
+      "units": 20,
+      "bill_amount": 215,
+      "payment_amount": 215,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-10",
+      "units": 163,
+      "bill_amount": 1930,
+      "payment_amount": 1930,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-11",
+      "units": 148,
+      "bill_amount": 1971,
+      "payment_amount": 1971,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2025-12",
+      "units": 102,
+      "bill_amount": 1357,
+      "payment_amount": 1357,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-01",
+      "units": 105,
+      "bill_amount": 1415,
+      "payment_amount": 1415,
+      "payment_date": null,
+      "status": "EX"
+    },
+    {
+      "month": "2026-02",
+      "units": 116,
+      "bill_amount": 2016,
+      "payment_amount": 2016,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-03",
+      "units": 104,
+      "bill_amount": 2665,
+      "payment_amount": 2665,
+      "payment_date": null,
+      "status": "EX"
+    },
+    {
+      "month": "2026-04",
+      "units": 133,
+      "bill_amount": 3130,
+      "payment_amount": 3130,
+      "payment_date": null,
+      "status": "EX"
+    },
+    {
+      "month": "2026-05",
+      "units": 176,
+      "bill_amount": 3634,
+      "payment_amount": 3634,
+      "payment_date": null,
+      "status": "EX"
+    },
+    {
+      "month": "2026-06",
+      "units": 197,
+      "bill_amount": 894,
+      "payment_amount": 3600,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-07",
+      "units": 110,
+      "bill_amount": 566,
+      "payment_amount": 0,
+      "payment_date": null,
+      "status": null
+    },
+    {
+      "month": "2026-08",
+      "units": 47,
+      "bill_amount": 3198,
+      "payment_amount": 3198,
+      "payment_date": null,
+      "status": null
+    }
+  ],
+  "extras": {
+    "net_metering": {
+      "detected": false,
+      "evidence": [
+        "Single meter row, positive units",
+        "No net-metering text printed"
+      ]
+    },
+    "fpa_reference_month": "2026-07",
+    "late_surcharges": [
+      {
+        "label": "L.P Surcharge till 12-OCT-26",
+        "amount": 139,
+        "applies_from": "2026-10-09"
+      },
+      {
+        "label": "L.P Surcharge after 12-OCT-26",
+        "amount": 277,
+        "applies_from": "2026-10-13"
+      }
+    ],
+    "meter_rows": [
+      {
+        "previous": 9301,
+        "current": 9459,
+        "units": 158,
+        "label": null
+      }
+    ],
+    "printed_split": {
+      "energy_pct": 84.76,
+      "taxes_pct": 15.24
+    },
+    "notes": [
+      "Total Electricity Charges 6102 before subsidy; Subsidies 3332; Net Electricity Charges 2770",
+      "Total FPA 267 printed in the breakdown; Urdu note says this bill includes Rs 267 FPA for July 26's 110 units",
+      "Urdu note says the government provides a subsidy of Rs 3,332 on this bill",
+      "Grand total 3535 = current bill 3267 + FPA 267 (+1 rounding)",
+      "Payable after due date: 3,674 till 12-OCT-26, 3,812 after 12-OCT-26",
+      "Tariff category: Domestic, category: Protected"
+    ]
+  }
+}
