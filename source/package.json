@@ -1,0 +1,19 @@
+{
+  "name": "bill-decoder",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "generate": "echo 'generate: not implemented yet' && exit 1",
+    "eval": "echo 'eval: not implemented yet' && exit 1",
+    "check-submission": "echo 'check-submission: not implemented yet' && exit 1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
