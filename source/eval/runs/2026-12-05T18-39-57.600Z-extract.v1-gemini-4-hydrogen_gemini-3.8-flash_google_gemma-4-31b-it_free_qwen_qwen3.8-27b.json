@@ -1,0 +1,1950 @@
+{
+  "date": "2026-12-05T18:39:57.600Z",
+  "prompt": "extract.v1",
+  "model": "gemini-4-hydrogen|gemini-3.8-flash|google/gemma-4-31b-it:free|qwen/qwen3.8-27b",
+  "note": "upscale small images to 1600px long side",
+  "level1Pct": 100,
+  "historyPct": 100,
+  "perField": {
+    "provider": {
+      "ok": 5,
+      "total": 5
+    },
+    "tariff": {
+      "ok": 5,
+      "total": 5
+    },
+    "sanctioned_load_kw": {
+      "ok": 5,
+      "total": 5
+    },
+    "bill_month": {
+      "ok": 5,
+      "total": 5
+    },
+    "reading_date": {
+      "ok": 5,
+      "total": 5
+    },
+    "issue_date": {
+      "ok": 5,
+      "total": 5
+    },
+    "due_date": {
+      "ok": 5,
+      "total": 5
+    },
+    "previous_reading": {
+      "ok": 5,
+      "total": 5
+    },
+    "current_reading": {
+      "ok": 5,
+      "total": 5
+    },
+    "units_consumed": {
+      "ok": 5,
+      "total": 5
+    },
+    "charges": {
+      "ok": 5,
+      "total": 5
+    },
+    "total_charges": {
+      "ok": 5,
+      "total": 5
+    },
+    "taxes": {
+      "ok": 5,
+      "total": 5
+    },
+    "total_taxes": {
+      "ok": 5,
+      "total": 5
+    },
+    "current_bill": {
+      "ok": 5,
+      "total": 5
+    },
+    "arrears": {
+      "ok": 5,
+      "total": 5
+    },
+    "payable_within_due_date": {
+      "ok": 5,
+      "total": 5
+    },
+    "payable_after_due_date": {
+      "ok": 5,
+      "total": 5
+    }
+  },
+  "bills": [
+    {
+      "billId": "IESCO_0004",
+      "level1": [
+        {
+          "field": "provider",
+          "ok": true,
+          "pred": "IESCO",
+          "truth": "IESCO"
+        },
+        {
+          "field": "tariff",
+          "ok": true,
+          "pred": "A-1A(01)",
+          "truth": "A-1A(01)"
+        },
+        {
+          "field": "sanctioned_load_kw",
+          "ok": true,
+          "pred": 3,
+          "truth": 3
+        },
+        {
+          "field": "bill_month",
+          "ok": true,
+          "pred": "2026-09",
+          "truth": "2026-09"
+        },
+        {
+          "field": "reading_date",
+          "ok": true,
+          "pred": "2026-09-25",
+          "truth": "2026-09-25"
+        },
+        {
+          "field": "issue_date",
+          "ok": true,
+          "pred": "2026-09-26",
+          "truth": "2026-09-26"
+        },
+        {
+          "field": "due_date",
+          "ok": true,
+          "pred": "2026-10-08",
+          "truth": "2026-10-08"
+        },
+        {
+          "field": "previous_reading",
+          "ok": true,
+          "pred": 9301,
+          "truth": 9301
+        },
+        {
+          "field": "current_reading",
+          "ok": true,
+          "pred": 9459,
+          "truth": 9459
+        },
+        {
+          "field": "units_consumed",
+          "ok": true,
+          "pred": 158,
+          "truth": 158
+        },
+        {
+          "field": "charges",
+          "ok": true,
+          "pred": [
+            {
+              "type": "subsidy",
+              "amount": -3332
+            },
+            {
+              "type": "fpa",
+              "amount": 267
+            }
+          ],
+          "truth": [
+            {
+              "type": "subsidy",
+              "amount": -3332
+            },
+            {
+              "type": "fpa",
+              "amount": 267
+            }
+          ]
+        },
+        {
+          "field": "total_charges",
+          "ok": true,
+          "pred": 2770,
+          "truth": 2770
+        },
+        {
+          "field": "taxes",
+          "ok": true,
+          "pred": [],
+          "truth": []
+        },
+        {
+          "field": "total_taxes",
+          "ok": true,
+          "pred": 498,
+          "truth": 498
+        },
+        {
+          "field": "current_bill",
+          "ok": true,
+          "pred": 3267,
+          "truth": 3267
+        },
+        {
+          "field": "arrears",
+          "ok": true,
+          "pred": 0,
+          "truth": 0
+        },
+        {
+          "field": "payable_within_due_date",
+          "ok": true,
+          "pred": 3535,
+          "truth": 3535
+        },
+        {
+          "field": "payable_after_due_date",
+          "ok": true,
+          "pred": 3812,
+          "truth": 3812
+        }
+      ],
+      "history": [
+        {
+          "field": "history.2025-09.units",
+          "ok": true,
+          "pred": 20,
+          "truth": 20
+        },
+        {
+          "field": "history.2025-09.bill_amount",
+          "ok": true,
+          "pred": 215,
+          "truth": 215
+        },
+        {
+          "field": "history.2025-09.payment_amount",
+          "ok": true,
+          "pred": 215,
+          "truth": 215
+        },
+        {
+          "field": "history.2025-10.units",
+          "ok": true,
+          "pred": 163,
+          "truth": 163
+        },
+        {
+          "field": "history.2025-10.bill_amount",
+          "ok": true,
+          "pred": 1930,
+          "truth": 1930
+        },
+        {
+          "field": "history.2025-10.payment_amount",
+          "ok": true,
+          "pred": 1930,
+          "truth": 1930
+        },
+        {
+          "field": "history.2025-11.units",
+          "ok": true,
+          "pred": 148,
+          "truth": 148
+        },
+        {
+          "field": "history.2025-11.bill_amount",
+          "ok": true,
+          "pred": 1971,
+          "truth": 1971
+        },
+        {
+          "field": "history.2025-11.payment_amount",
+          "ok": true,
+          "pred": 1971,
+          "truth": 1971
+        },
+        {
+          "field": "history.2025-12.units",
+          "ok": true,
+          "pred": 102,
+          "truth": 102
+        },
+        {
+          "field": "history.2025-12.bill_amount",
+          "ok": true,
+          "pred": 1357,
+          "truth": 1357
+        },
+        {
+          "field": "history.2025-12.payment_amount",
+          "ok": true,
+          "pred": 1357,
+          "truth": 1357
+        },
+        {
+          "field": "history.2026-01.units",
+          "ok": true,
+          "pred": 105,
+          "truth": 105
+        },
+        {
+          "field": "history.2026-01.bill_amount",
+          "ok": true,
+          "pred": 1415,
+          "truth": 1415
+        },
+        {
+          "field": "history.2026-01.payment_amount",
+          "ok": true,
+          "pred": 1415,
+          "truth": 1415
+        },
+        {
+          "field": "history.2026-02.units",
+          "ok": true,
+          "pred": 116,
+          "truth": 116
+        },
+        {
+          "field": "history.2026-02.bill_amount",
+          "ok": true,
+          "pred": 2016,
+          "truth": 2016
+        },
+        {
+          "field": "history.2026-02.payment_amount",
+          "ok": true,
+          "pred": 2016,
+          "truth": 2016
+        },
+        {
+          "field": "history.2026-03.units",
+          "ok": true,
+          "pred": 104,
+          "truth": 104
+        },
+        {
+          "field": "history.2026-03.bill_amount",
+          "ok": true,
+          "pred": 2665,
+          "truth": 2665
+        },
+        {
+          "field": "history.2026-03.payment_amount",
+          "ok": true,
+          "pred": 2665,
+          "truth": 2665
+        },
+        {
+          "field": "history.2026-04.units",
+          "ok": true,
+          "pred": 133,
+          "truth": 133
+        },
+        {
+          "field": "history.2026-04.bill_amount",
+          "ok": true,
+          "pred": 3130,
+          "truth": 3130
+        },
+        {
+          "field": "history.2026-04.payment_amount",
+          "ok": true,
+          "pred": 3130,
+          "truth": 3130
+        },
+        {
+          "field": "history.2026-05.units",
+          "ok": true,
+          "pred": 176,
+          "truth": 176
+        },
+        {
+          "field": "history.2026-05.bill_amount",
+          "ok": true,
+          "pred": 3634,
+          "truth": 3634
+        },
+        {
+          "field": "history.2026-05.payment_amount",
+          "ok": true,
+          "pred": 3634,
+          "truth": 3634
+        },
+        {
+          "field": "history.2026-06.units",
+          "ok": true,
+          "pred": 197,
+          "truth": 197
+        },
+        {
+          "field": "history.2026-06.bill_amount",
+          "ok": true,
+          "pred": 894,
+          "truth": 894
+        },
+        {
+          "field": "history.2026-06.payment_amount",
+          "ok": true,
+          "pred": 3600,
+          "truth": 3600
+        },
+        {
+          "field": "history.2026-07.units",
+          "ok": true,
+          "pred": 110,
+          "truth": 110
+        },
+        {
+          "field": "history.2026-07.bill_amount",
+          "ok": true,
+          "pred": 566,
+          "truth": 566
+        },
+        {
+          "field": "history.2026-07.payment_amount",
+          "ok": true,
+          "pred": 0,
+          "truth": 0
+        },
+        {
+          "field": "history.2026-08.units",
+          "ok": true,
+          "pred": 47,
+          "truth": 47
+        },
+        {
+          "field": "history.2026-08.bill_amount",
+          "ok": true,
+          "pred": 3198,
+          "truth": 3198
+        },
+        {
+          "field": "history.2026-08.payment_amount",
+          "ok": true,
+          "pred": 3198,
+          "truth": 3198
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "billId": "KESC_0004",
+      "level1": [
+        {
+          "field": "provider",
+          "ok": true,
+          "pred": "KE",
+          "truth": "KE"
+        },
+        {
+          "field": "tariff",
+          "ok": true,
+          "pred": "A1-R",
+          "truth": "A1-R"
+        },
+        {
+          "field": "sanctioned_load_kw",
+          "ok": true,
+          "pred": 10,
+          "truth": 10
+        },
+        {
+          "field": "bill_month",
+          "ok": true,
+          "pred": "2026-06",
+          "truth": "2026-06"
+        },
+        {
+          "field": "reading_date",
+          "ok": true,
+          "pred": "2026-06-25",
+          "truth": "2026-06-25"
+        },
+        {
+          "field": "issue_date",
+          "ok": true,
+          "pred": "2026-06-29",
+          "truth": "2026-06-29"
+        },
+        {
+          "field": "due_date",
+          "ok": true,
+          "pred": "2026-07-13",
+          "truth": "2026-07-13"
+        },
+        {
+          "field": "previous_reading",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "current_reading",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "units_consumed",
+          "ok": true,
+          "pred": 901,
+          "truth": 901
+        },
+        {
+          "field": "charges",
+          "ok": true,
+          "pred": [
+            {
+              "type": "fixed",
+              "amount": 3375
+            },
+            {
+              "type": "energy",
+              "amount": 26257.99
+            },
+            {
+              "type": "energy",
+              "amount": 6582.43
+            },
+            {
+              "type": "quarterly_adjustment",
+              "amount": -1442.74
+            },
+            {
+              "type": "quarterly_adjustment",
+              "amount": 61.1
+            },
+            {
+              "type": "fpa",
+              "amount": 354.19
+            },
+            {
+              "type": "surcharge",
+              "amount": 2910.04
+            }
+          ],
+          "truth": [
+            {
+              "type": "fixed",
+              "amount": 3375
+            },
+            {
+              "type": "energy",
+              "amount": 26257.99
+            },
+            {
+              "type": "energy",
+              "amount": 6582.43
+            },
+            {
+              "type": "quarterly_adjustment",
+              "amount": -1442.74
+            },
+            {
+              "type": "quarterly_adjustment",
+              "amount": 61.1
+            },
+            {
+              "type": "fpa",
+              "amount": 354.19
+            },
+            {
+              "type": "surcharge",
+              "amount": 2910.04
+            }
+          ]
+        },
+        {
+          "field": "total_charges",
+          "ok": true,
+          "pred": 38098.01,
+          "truth": 38098.01
+        },
+        {
+          "field": "taxes",
+          "ok": true,
+          "pred": [
+            {
+              "type": "electricity_duty",
+              "amount": 520.85
+            },
+            {
+              "type": "gst",
+              "amount": 6951.39
+            }
+          ],
+          "truth": [
+            {
+              "type": "electricity_duty",
+              "amount": 520.85
+            },
+            {
+              "type": "gst",
+              "amount": 6951.39
+            }
+          ]
+        },
+        {
+          "field": "total_taxes",
+          "ok": true,
+          "pred": 7472.24,
+          "truth": 7472.24
+        },
+        {
+          "field": "current_bill",
+          "ok": true,
+          "pred": 45570.25,
+          "truth": 45570.25
+        },
+        {
+          "field": "arrears",
+          "ok": true,
+          "pred": -91877.02,
+          "truth": -91877.02
+        },
+        {
+          "field": "payable_within_due_date",
+          "ok": true,
+          "pred": 0,
+          "truth": 0
+        },
+        {
+          "field": "payable_after_due_date",
+          "ok": true,
+          "pred": 0,
+          "truth": 0
+        }
+      ],
+      "history": [
+        {
+          "field": "history.2025-06.units",
+          "ok": true,
+          "pred": 943,
+          "truth": 943
+        },
+        {
+          "field": "history.2025-06.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-06.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-07.units",
+          "ok": true,
+          "pred": 637,
+          "truth": 637
+        },
+        {
+          "field": "history.2025-07.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-07.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-08.units",
+          "ok": true,
+          "pred": 665,
+          "truth": 665
+        },
+        {
+          "field": "history.2025-08.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-08.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-09.units",
+          "ok": true,
+          "pred": 555,
+          "truth": 555
+        },
+        {
+          "field": "history.2025-09.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-09.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-10.units",
+          "ok": true,
+          "pred": 522,
+          "truth": 522
+        },
+        {
+          "field": "history.2025-10.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-10.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-11.units",
+          "ok": true,
+          "pred": 143,
+          "truth": 143
+        },
+        {
+          "field": "history.2025-11.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-11.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-12.units",
+          "ok": true,
+          "pred": 121,
+          "truth": 121
+        },
+        {
+          "field": "history.2025-12.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-12.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-01.units",
+          "ok": true,
+          "pred": 114,
+          "truth": 114
+        },
+        {
+          "field": "history.2026-01.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-01.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-02.units",
+          "ok": true,
+          "pred": 131,
+          "truth": 131
+        },
+        {
+          "field": "history.2026-02.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-02.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-03.units",
+          "ok": true,
+          "pred": 187,
+          "truth": 187
+        },
+        {
+          "field": "history.2026-03.bill_amount",
+          "ok": true,
+          "pred": 13564.05,
+          "truth": 13564.05
+        },
+        {
+          "field": "history.2026-03.payment_amount",
+          "ok": true,
+          "pred": 29351,
+          "truth": 29351
+        },
+        {
+          "field": "history.2026-04.units",
+          "ok": true,
+          "pred": 298,
+          "truth": 298
+        },
+        {
+          "field": "history.2026-04.bill_amount",
+          "ok": true,
+          "pred": 18957.94,
+          "truth": 18957.94
+        },
+        {
+          "field": "history.2026-04.payment_amount",
+          "ok": true,
+          "pred": 27914,
+          "truth": 27914
+        },
+        {
+          "field": "history.2026-05.units",
+          "ok": true,
+          "pred": 599,
+          "truth": 599
+        },
+        {
+          "field": "history.2026-05.bill_amount",
+          "ok": true,
+          "pred": 32842.35,
+          "truth": 32842.35
+        },
+        {
+          "field": "history.2026-05.payment_amount",
+          "ok": true,
+          "pred": 3531,
+          "truth": 3531
+        },
+        {
+          "field": "history.2026-06.units",
+          "ok": true,
+          "pred": 901,
+          "truth": 901
+        },
+        {
+          "field": "history.2026-06.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-06.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "billId": "KESC_0008",
+      "level1": [
+        {
+          "field": "provider",
+          "ok": true,
+          "pred": "KE",
+          "truth": "KE"
+        },
+        {
+          "field": "tariff",
+          "ok": true,
+          "pred": "A1-R",
+          "truth": "A1-R"
+        },
+        {
+          "field": "sanctioned_load_kw",
+          "ok": true,
+          "pred": 3,
+          "truth": 3
+        },
+        {
+          "field": "bill_month",
+          "ok": true,
+          "pred": "2026-04",
+          "truth": "2026-04"
+        },
+        {
+          "field": "reading_date",
+          "ok": true,
+          "pred": "2026-04-03",
+          "truth": "2026-04-03"
+        },
+        {
+          "field": "issue_date",
+          "ok": true,
+          "pred": "2026-04-07",
+          "truth": "2026-04-07"
+        },
+        {
+          "field": "due_date",
+          "ok": true,
+          "pred": "2026-04-21",
+          "truth": "2026-04-21"
+        },
+        {
+          "field": "previous_reading",
+          "ok": true,
+          "pred": 8819,
+          "truth": 8819
+        },
+        {
+          "field": "current_reading",
+          "ok": true,
+          "pred": 8970,
+          "truth": 8970
+        },
+        {
+          "field": "units_consumed",
+          "ok": true,
+          "pred": 151,
+          "truth": 151
+        },
+        {
+          "field": "charges",
+          "ok": true,
+          "pred": [
+            {
+              "type": "fixed",
+              "amount": 900
+            },
+            {
+              "type": "energy",
+              "amount": 1054
+            },
+            {
+              "type": "energy",
+              "amount": 663.51
+            },
+            {
+              "type": "quarterly_adjustment",
+              "amount": 52.91
+            },
+            {
+              "type": "fpa",
+              "amount": 125.27
+            },
+            {
+              "type": "surcharge",
+              "amount": 64.93
+            }
+          ],
+          "truth": [
+            {
+              "type": "fixed",
+              "amount": 900
+            },
+            {
+              "type": "energy",
+              "amount": 1054
+            },
+            {
+              "type": "energy",
+              "amount": 663.51
+            },
+            {
+              "type": "quarterly_adjustment",
+              "amount": 52.91
+            },
+            {
+              "type": "fpa",
+              "amount": 125.27
+            },
+            {
+              "type": "surcharge",
+              "amount": 64.93
+            }
+          ]
+        },
+        {
+          "field": "total_charges",
+          "ok": true,
+          "pred": 2860.62,
+          "truth": 2860.62
+        },
+        {
+          "field": "taxes",
+          "ok": true,
+          "pred": [
+            {
+              "type": "electricity_duty",
+              "amount": 29.41
+            },
+            {
+              "type": "gst",
+              "amount": 520.21
+            },
+            {
+              "type": "municipal_tax",
+              "amount": 20
+            }
+          ],
+          "truth": [
+            {
+              "type": "electricity_duty",
+              "amount": 29.41
+            },
+            {
+              "type": "gst",
+              "amount": 520.21
+            },
+            {
+              "type": "municipal_tax",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "field": "total_taxes",
+          "ok": true,
+          "pred": 569.62,
+          "truth": 569.62
+        },
+        {
+          "field": "current_bill",
+          "ok": true,
+          "pred": 3430.24,
+          "truth": 3430.24
+        },
+        {
+          "field": "arrears",
+          "ok": true,
+          "pred": -0.53,
+          "truth": -0.53
+        },
+        {
+          "field": "payable_within_due_date",
+          "ok": true,
+          "pred": 3430,
+          "truth": 3430
+        },
+        {
+          "field": "payable_after_due_date",
+          "ok": true,
+          "pred": 3716,
+          "truth": 3716
+        }
+      ],
+      "history": [
+        {
+          "field": "history.2025-04.units",
+          "ok": true,
+          "pred": 141,
+          "truth": 141
+        },
+        {
+          "field": "history.2025-04.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-04.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-05.units",
+          "ok": true,
+          "pred": 138,
+          "truth": 138
+        },
+        {
+          "field": "history.2025-05.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-05.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-06.units",
+          "ok": true,
+          "pred": 197,
+          "truth": 197
+        },
+        {
+          "field": "history.2025-06.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-06.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-07.units",
+          "ok": true,
+          "pred": 239,
+          "truth": 239
+        },
+        {
+          "field": "history.2025-07.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-07.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-08.units",
+          "ok": true,
+          "pred": 203,
+          "truth": 203
+        },
+        {
+          "field": "history.2025-08.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-08.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-09.units",
+          "ok": true,
+          "pred": 176,
+          "truth": 176
+        },
+        {
+          "field": "history.2025-09.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-09.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-10.units",
+          "ok": true,
+          "pred": 173,
+          "truth": 173
+        },
+        {
+          "field": "history.2025-10.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-10.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-11.units",
+          "ok": true,
+          "pred": 187,
+          "truth": 187
+        },
+        {
+          "field": "history.2025-11.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-11.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-12.units",
+          "ok": true,
+          "pred": 124,
+          "truth": 124
+        },
+        {
+          "field": "history.2025-12.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-12.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-01.units",
+          "ok": true,
+          "pred": 96,
+          "truth": 96
+        },
+        {
+          "field": "history.2026-01.bill_amount",
+          "ok": true,
+          "pred": 2780.55,
+          "truth": 2780.55
+        },
+        {
+          "field": "history.2026-01.payment_amount",
+          "ok": true,
+          "pred": 2780,
+          "truth": 2780
+        },
+        {
+          "field": "history.2026-02.units",
+          "ok": true,
+          "pred": 88,
+          "truth": 88
+        },
+        {
+          "field": "history.2026-02.bill_amount",
+          "ok": true,
+          "pred": 2782.51,
+          "truth": 2782.51
+        },
+        {
+          "field": "history.2026-02.payment_amount",
+          "ok": true,
+          "pred": 2783,
+          "truth": 2783
+        },
+        {
+          "field": "history.2026-03.units",
+          "ok": true,
+          "pred": 115,
+          "truth": 115
+        },
+        {
+          "field": "history.2026-03.bill_amount",
+          "ok": true,
+          "pred": 2577.31,
+          "truth": 2577.31
+        },
+        {
+          "field": "history.2026-03.payment_amount",
+          "ok": true,
+          "pred": 2577,
+          "truth": 2577
+        },
+        {
+          "field": "history.2026-04.units",
+          "ok": true,
+          "pred": 151,
+          "truth": 151
+        },
+        {
+          "field": "history.2026-04.bill_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-04.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "billId": "LESCO_0005",
+      "level1": [
+        {
+          "field": "provider",
+          "ok": true,
+          "pred": "LESCO",
+          "truth": "LESCO"
+        },
+        {
+          "field": "tariff",
+          "ok": true,
+          "pred": "A-1b(03)T",
+          "truth": "A-1b(03)T"
+        },
+        {
+          "field": "sanctioned_load_kw",
+          "ok": true,
+          "pred": 10,
+          "truth": 10
+        },
+        {
+          "field": "bill_month",
+          "ok": true,
+          "pred": "2026-07",
+          "truth": "2026-07"
+        },
+        {
+          "field": "reading_date",
+          "ok": true,
+          "pred": "2026-07-17",
+          "truth": "2026-07-17"
+        },
+        {
+          "field": "issue_date",
+          "ok": true,
+          "pred": "2026-07-20",
+          "truth": "2026-07-20"
+        },
+        {
+          "field": "due_date",
+          "ok": true,
+          "pred": "2026-07-30",
+          "truth": "2026-07-30"
+        },
+        {
+          "field": "previous_reading",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "current_reading",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "units_consumed",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "charges",
+          "ok": true,
+          "pred": [],
+          "truth": []
+        },
+        {
+          "field": "total_charges",
+          "ok": true,
+          "pred": 17367.77,
+          "truth": 17367.77
+        },
+        {
+          "field": "taxes",
+          "ok": true,
+          "pred": [],
+          "truth": []
+        },
+        {
+          "field": "total_taxes",
+          "ok": true,
+          "pred": 3358.23,
+          "truth": 3358.23
+        },
+        {
+          "field": "current_bill",
+          "ok": true,
+          "pred": 20726,
+          "truth": 20726
+        },
+        {
+          "field": "arrears",
+          "ok": true,
+          "pred": -75496,
+          "truth": -75496
+        },
+        {
+          "field": "payable_within_due_date",
+          "ok": true,
+          "pred": -54770,
+          "truth": -54770
+        },
+        {
+          "field": "payable_after_due_date",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        }
+      ],
+      "history": [
+        {
+          "field": "history.2025-07.units",
+          "ok": true,
+          "pred": 781,
+          "truth": 781
+        },
+        {
+          "field": "history.2025-07.bill_amount",
+          "ok": true,
+          "pred": -35552,
+          "truth": -35552
+        },
+        {
+          "field": "history.2025-07.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-08.units",
+          "ok": true,
+          "pred": 225,
+          "truth": 225
+        },
+        {
+          "field": "history.2025-08.bill_amount",
+          "ok": true,
+          "pred": -21364,
+          "truth": -21364
+        },
+        {
+          "field": "history.2025-08.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-09.units",
+          "ok": true,
+          "pred": -142,
+          "truth": -142
+        },
+        {
+          "field": "history.2025-09.bill_amount",
+          "ok": true,
+          "pred": -22475,
+          "truth": -22475
+        },
+        {
+          "field": "history.2025-09.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-10.units",
+          "ok": true,
+          "pred": -176,
+          "truth": -176
+        },
+        {
+          "field": "history.2025-10.bill_amount",
+          "ok": true,
+          "pred": -21274,
+          "truth": -21274
+        },
+        {
+          "field": "history.2025-10.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-11.units",
+          "ok": true,
+          "pred": -440,
+          "truth": -440
+        },
+        {
+          "field": "history.2025-11.bill_amount",
+          "ok": true,
+          "pred": -20094,
+          "truth": -20094
+        },
+        {
+          "field": "history.2025-11.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-12.units",
+          "ok": true,
+          "pred": -162,
+          "truth": -162
+        },
+        {
+          "field": "history.2025-12.bill_amount",
+          "ok": true,
+          "pred": -29501,
+          "truth": -29501
+        },
+        {
+          "field": "history.2025-12.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-01.units",
+          "ok": true,
+          "pred": 359,
+          "truth": 359
+        },
+        {
+          "field": "history.2026-01.bill_amount",
+          "ok": true,
+          "pred": -8052,
+          "truth": -8052
+        },
+        {
+          "field": "history.2026-01.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-02.units",
+          "ok": true,
+          "pred": -809,
+          "truth": -809
+        },
+        {
+          "field": "history.2026-02.bill_amount",
+          "ok": true,
+          "pred": -6686,
+          "truth": -6686
+        },
+        {
+          "field": "history.2026-02.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-03.units",
+          "ok": true,
+          "pred": -818,
+          "truth": -818
+        },
+        {
+          "field": "history.2026-03.bill_amount",
+          "ok": true,
+          "pred": -38209,
+          "truth": -38209
+        },
+        {
+          "field": "history.2026-03.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-04.units",
+          "ok": true,
+          "pred": -402,
+          "truth": -402
+        },
+        {
+          "field": "history.2026-04.bill_amount",
+          "ok": true,
+          "pred": -34226,
+          "truth": -34226
+        },
+        {
+          "field": "history.2026-04.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-05.units",
+          "ok": true,
+          "pred": -1955,
+          "truth": -1955
+        },
+        {
+          "field": "history.2026-05.bill_amount",
+          "ok": true,
+          "pred": -30243,
+          "truth": -30243
+        },
+        {
+          "field": "history.2026-05.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-06.units",
+          "ok": true,
+          "pred": -152,
+          "truth": -152
+        },
+        {
+          "field": "history.2026-06.bill_amount",
+          "ok": true,
+          "pred": -75496,
+          "truth": -75496
+        },
+        {
+          "field": "history.2026-06.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "billId": "LESCO_0006",
+      "level1": [
+        {
+          "field": "provider",
+          "ok": true,
+          "pred": "LESCO",
+          "truth": "LESCO"
+        },
+        {
+          "field": "tariff",
+          "ok": true,
+          "pred": "A-2a(04)",
+          "truth": "A-2a(04)"
+        },
+        {
+          "field": "sanctioned_load_kw",
+          "ok": true,
+          "pred": 1,
+          "truth": 1
+        },
+        {
+          "field": "bill_month",
+          "ok": true,
+          "pred": "2026-08",
+          "truth": "2026-08"
+        },
+        {
+          "field": "reading_date",
+          "ok": true,
+          "pred": "2026-08-26",
+          "truth": "2026-08-26"
+        },
+        {
+          "field": "issue_date",
+          "ok": true,
+          "pred": "2026-08-29",
+          "truth": "2026-08-29"
+        },
+        {
+          "field": "due_date",
+          "ok": true,
+          "pred": "2026-09-09",
+          "truth": "2026-09-09"
+        },
+        {
+          "field": "previous_reading",
+          "ok": true,
+          "pred": 22238,
+          "truth": 22238
+        },
+        {
+          "field": "current_reading",
+          "ok": true,
+          "pred": 22303,
+          "truth": 22303
+        },
+        {
+          "field": "units_consumed",
+          "ok": true,
+          "pred": 65,
+          "truth": 65
+        },
+        {
+          "field": "charges",
+          "ok": true,
+          "pred": [],
+          "truth": []
+        },
+        {
+          "field": "total_charges",
+          "ok": true,
+          "pred": 3777.49,
+          "truth": 3777.49
+        },
+        {
+          "field": "taxes",
+          "ok": true,
+          "pred": [],
+          "truth": []
+        },
+        {
+          "field": "total_taxes",
+          "ok": true,
+          "pred": 1723.51,
+          "truth": 1723.51
+        },
+        {
+          "field": "current_bill",
+          "ok": true,
+          "pred": 5501,
+          "truth": 5501
+        },
+        {
+          "field": "arrears",
+          "ok": true,
+          "pred": 39411,
+          "truth": 39411
+        },
+        {
+          "field": "payable_within_due_date",
+          "ok": true,
+          "pred": 44912,
+          "truth": 44912
+        },
+        {
+          "field": "payable_after_due_date",
+          "ok": true,
+          "pred": 45263,
+          "truth": 45263
+        }
+      ],
+      "history": [
+        {
+          "field": "history.2025-08.units",
+          "ok": true,
+          "pred": 440,
+          "truth": 440
+        },
+        {
+          "field": "history.2025-08.bill_amount",
+          "ok": true,
+          "pred": 52906,
+          "truth": 52906
+        },
+        {
+          "field": "history.2025-08.payment_amount",
+          "ok": true,
+          "pred": 52906,
+          "truth": 52906
+        },
+        {
+          "field": "history.2025-09.units",
+          "ok": true,
+          "pred": 407,
+          "truth": 407
+        },
+        {
+          "field": "history.2025-09.bill_amount",
+          "ok": true,
+          "pred": 23954,
+          "truth": 23954
+        },
+        {
+          "field": "history.2025-09.payment_amount",
+          "ok": true,
+          "pred": 25632,
+          "truth": 25632
+        },
+        {
+          "field": "history.2025-10.units",
+          "ok": true,
+          "pred": 243,
+          "truth": 243
+        },
+        {
+          "field": "history.2025-10.bill_amount",
+          "ok": true,
+          "pred": 15558,
+          "truth": 15558
+        },
+        {
+          "field": "history.2025-10.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2025-11.units",
+          "ok": true,
+          "pred": 166,
+          "truth": 166
+        },
+        {
+          "field": "history.2025-11.bill_amount",
+          "ok": true,
+          "pred": 27502,
+          "truth": 27502
+        },
+        {
+          "field": "history.2025-11.payment_amount",
+          "ok": true,
+          "pred": 27502,
+          "truth": 27502
+        },
+        {
+          "field": "history.2025-12.units",
+          "ok": true,
+          "pred": 206,
+          "truth": 206
+        },
+        {
+          "field": "history.2025-12.bill_amount",
+          "ok": true,
+          "pred": 13486,
+          "truth": 13486
+        },
+        {
+          "field": "history.2025-12.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-01.units",
+          "ok": true,
+          "pred": 124,
+          "truth": 124
+        },
+        {
+          "field": "history.2026-01.bill_amount",
+          "ok": true,
+          "pred": 23089,
+          "truth": 23089
+        },
+        {
+          "field": "history.2026-01.payment_amount",
+          "ok": true,
+          "pred": 23089,
+          "truth": 23089
+        },
+        {
+          "field": "history.2026-02.units",
+          "ok": true,
+          "pred": 187,
+          "truth": 187
+        },
+        {
+          "field": "history.2026-02.bill_amount",
+          "ok": true,
+          "pred": 12775,
+          "truth": 12775
+        },
+        {
+          "field": "history.2026-02.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-03.units",
+          "ok": true,
+          "pred": 257,
+          "truth": 257
+        },
+        {
+          "field": "history.2026-03.bill_amount",
+          "ok": true,
+          "pred": 31115,
+          "truth": 31115
+        },
+        {
+          "field": "history.2026-03.payment_amount",
+          "ok": true,
+          "pred": 31692,
+          "truth": 31692
+        },
+        {
+          "field": "history.2026-04.units",
+          "ok": true,
+          "pred": 264,
+          "truth": 264
+        },
+        {
+          "field": "history.2026-04.bill_amount",
+          "ok": true,
+          "pred": 17999,
+          "truth": 17999
+        },
+        {
+          "field": "history.2026-04.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-05.units",
+          "ok": true,
+          "pred": 434,
+          "truth": 434
+        },
+        {
+          "field": "history.2026-05.bill_amount",
+          "ok": true,
+          "pred": 47317,
+          "truth": 47317
+        },
+        {
+          "field": "history.2026-05.payment_amount",
+          "ok": true,
+          "pred": 48257,
+          "truth": 48257
+        },
+        {
+          "field": "history.2026-06.units",
+          "ok": true,
+          "pred": 350,
+          "truth": 350
+        },
+        {
+          "field": "history.2026-06.bill_amount",
+          "ok": true,
+          "pred": 22523,
+          "truth": 22523
+        },
+        {
+          "field": "history.2026-06.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        },
+        {
+          "field": "history.2026-07.units",
+          "ok": true,
+          "pred": 225,
+          "truth": 225
+        },
+        {
+          "field": "history.2026-07.bill_amount",
+          "ok": true,
+          "pred": 38441,
+          "truth": 38441
+        },
+        {
+          "field": "history.2026-07.payment_amount",
+          "ok": true,
+          "pred": null,
+          "truth": null
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}
