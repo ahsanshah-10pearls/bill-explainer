@@ -2,7 +2,7 @@
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
 import { checkSubmission } from './submission/check.js';
-import { runEval } from './commands/eval.js';
+import { AllBillsFailedError, runEval } from './commands/eval.js';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { withCache, withLog } from '@bill/core';
 import { buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
@@ -38,6 +38,7 @@ async function main(argv: string[]): Promise<number> {
       withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
       fileCache(resolve(base, '.cache/llm')),
     );
+    try {
     await runEval(
       {
         groundTruthDir: resolve(base, values['ground-truth'] ?? 'eval/ground-truth'),
@@ -50,6 +51,11 @@ async function main(argv: string[]): Promise<number> {
       },
       { llm, prep: sharpPrep },
     );
+    } catch (e) {
+      if (!(e instanceof AllBillsFailedError)) throw e;
+      console.error(e.message);
+      return 1;
+    }
     return 0;
   }
   console.error('Usage: bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');

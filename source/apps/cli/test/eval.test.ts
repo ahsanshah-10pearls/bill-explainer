@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { nullLevel1, type ExtendedBill, type ImagePrep, type Provider } from '@bill/core';
-import { runEval } from '../src/commands/eval.js';
+import { AllBillsFailedError, runEval } from '../src/commands/eval.js';
 
 const truth: ExtendedBill = {
   ...nullLevel1('KE'),
@@ -41,5 +41,39 @@ describe('runEval', () => {
     const saved = JSON.parse(readFileSync(runFile, 'utf8'));
     expect(saved.bills[0].level1).toHaveLength(18);
     expect(readFileSync(history, 'utf8')).toMatch(/\| 2026-12-05 \| extract\.v\d+ \| fake\/model:1 \| 94\.4 \| 66\.7 \| test \|/);
+  });
+
+  function setup(n: number) {
+    const dir = mkdtempSync(join(tmpdir(), 'eval-'));
+    const gt = join(dir, 'gt'); const img = join(dir, 'img'); const runs = join(dir, 'runs');
+    mkdirSync(gt); mkdirSync(img);
+    for (let i = 1; i <= n; i++) {
+      writeFileSync(join(gt, `KESC_000${i}.json`), JSON.stringify({ ...truth, _verified: { by: 'x', date: 'd' } }));
+      writeFileSync(join(img, `KESC_000${i}.png`), new Uint8Array([1]));
+    }
+    const history = join(dir, 'HISTORY.md');
+    writeFileSync(history, '| h |\n');
+    return { gt, img, runs, history };
+  }
+  const prep = { async prepare(b: Uint8Array, m: string) { return { bytes: b, mime: m }; } } as unknown as ImagePrep;
+  const good = JSON.stringify(truth);
+
+  it('aborts without writing when every bill errors', async () => {
+    const { gt, img, runs, history } = setup(2);
+    const llm: Provider = { name: 'f', model: 'm', async generate() { throw new Error('no api key'); } };
+    await expect(runEval({ groundTruthDir: gt, imagesDir: img, runsDir: runs, historyFile: history }, { llm, prep, log: () => {}, warn: () => {} }))
+      .rejects.toBeInstanceOf(AllBillsFailedError);
+    expect(readFileSync(history, 'utf8')).toBe('| h |\n');
+    expect(() => readdirSync(runs)).toThrow();
+  });
+
+  it('records partial failures with an errored note', async () => {
+    const { gt, img, runs, history } = setup(2);
+    let n = 0;
+    const llm: Provider = { name: 'f', model: 'm', async generate() { if (n++ === 0) throw new Error('boom'); return { text: good, model: 'm' }; } };
+    const { run } = await runEval({ groundTruthDir: gt, imagesDir: img, runsDir: runs, historyFile: history, note: 'n' }, { llm, prep, log: () => {}, warn: () => {} });
+    expect(run.note).toBe('n; 1 errored');
+    expect(readFileSync(history, 'utf8')).toContain('1 errored');
+    expect(readdirSync(runs)).toHaveLength(1);
   });
 });

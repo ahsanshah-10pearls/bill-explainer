@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import {
-  ExtendedBillSchema, extractBill, scoreHistory, scoreLevel1, toLevel1,
+  ExtendedBillSchema, extractBill, getPrompt, scoreHistory, scoreLevel1, toLevel1,
   type ExtendedBill, type FieldResult, type ImagePrep, type Provider,
 } from '@bill/core';
 
@@ -34,6 +34,11 @@ export interface EvalRun {
   perField: Record<string, { ok: number; total: number }>;
   bills: BillRun[];
 }
+export class AllBillsFailedError extends Error {
+  constructor(public errors: string[]) {
+    super(`All ${errors.length} bill(s) failed; nothing recorded:\n${errors.join('\n')}`);
+  }
+}
 export interface EvalResult { run: EvalRun; runFile: string }
 
 const MIMES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
@@ -59,7 +64,7 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
   if (ids.length === 0) throw new Error(`No ground-truth files found in ${opts.groundTruthDir}`);
 
   const bills: BillRun[] = [];
-  let promptUsed = opts.prompt ?? '';
+  let promptUsed = opts.prompt ?? getPrompt('extract').version;
   for (const id of ids) {
     const raw = JSON.parse(await readFile(join(opts.groundTruthDir, `${id}.json`), 'utf8')) as Record<string, unknown>;
     if (!raw._verified) warn(`WARN  ${id}: ground truth has no _verified marker`);
@@ -94,6 +99,9 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
     }
   }
 
+  const errored = bills.filter((b) => b.error);
+  if (errored.length === bills.length) throw new AllBillsFailedError(errored.map((b) => `${b.billId}: ${b.error}`));
+
   const perField: Record<string, { ok: number; total: number }> = {};
   let l1Ok = 0;
   let l1Total = 0;
@@ -113,9 +121,9 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
   const model = deps.llm.model;
   const run: EvalRun = {
     date: now.toISOString(),
-    prompt: promptUsed || 'default',
+    prompt: promptUsed,
     model,
-    note: opts.note ?? '',
+    note: [opts.note ?? '', errored.length ? `${errored.length} errored` : ''].filter(Boolean).join('; '),
     level1Pct: pct(l1Ok, l1Total),
     historyPct: pct(hOk, hTotal),
     perField,
@@ -136,7 +144,7 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
     log(field.padEnd(26) + `${s.ok}/${s.total}`.padEnd(8) + `${pct(s.ok, s.total)}%`);
   }
   log('');
-  log(`Level 1: ${run.level1Pct}%   History: ${run.historyPct}%   (${run.prompt}, ${model})`);
+  log(`Level 1: ${run.level1Pct}%   History: ${run.historyPct}%   (${run.prompt}, ${model})${errored.length ? `   ${errored.length} of ${bills.length} bills errored` : ''}`);
 
   mkdirSync(opts.runsDir, { recursive: true });
   const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '_');
