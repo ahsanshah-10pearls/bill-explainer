@@ -1,0 +1,38 @@
+import type { CacheStore, LlmRequest, LlmResponse, Provider } from './types.js';
+
+export async function sha256Hex(data: Uint8Array | string): Promise<string> {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  const buf = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function cacheKey(model: string, req: LlmRequest): Promise<string> {
+  const parts = await Promise.all(
+    req.parts.map(async (p) => ('text' in p ? { text: p.text } : { image: await sha256Hex(p.image), mime: p.mime })),
+  );
+  return sha256Hex(JSON.stringify({ promptVersion: req.promptVersion, model, system: req.system, parts, tools: req.tools ?? null, json: !!req.json }));
+}
+
+export function memoryCache(): CacheStore {
+  const m = new Map<string, LlmResponse>();
+  return {
+    async get(k) { return m.get(k); },
+    async set(k, v) { m.set(k, v); },
+  };
+}
+
+export function withCache(p: Provider, store: CacheStore): Provider {
+  return {
+    name: p.name,
+    model: p.model,
+    async generate(req) {
+      const key = await cacheKey(p.model, req);
+      const hit = await store.get(key);
+      if (hit) return hit;
+      const res = await p.generate(req);
+      await store.set(key, res);
+      return res;
+    },
+  };
+}
+
