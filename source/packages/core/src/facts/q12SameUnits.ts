@@ -7,7 +7,8 @@ export function q12(b: ExtendedBill) {
   if (historyMissing(b) || !b.bill_month) return emptyFact(method, NO_HISTORY, true);
   const cur = currentUnits(b);
   const last = unitsFor(b, addMonths(b.bill_month, -1));
-  if (!cur || cur <= 0 || last === null) return emptyFact(method, 'current or last month units not printed', true);
+  if (cur === null || last === null) return emptyFact(method, 'current or last month units not printed', true);
+  if (cur <= 0 || last < 0) return emptyFact(method, 'estimate not meaningful for net-export months (zero or negative units)', true);
   const sum = (xs: { amount: number }[]) => xs.reduce((a, c) => a + c.amount, 0);
   const totalCharges = b.total_charges ?? (b.charges.length ? sum(b.charges) : null);
   const totalTaxes = b.total_taxes ?? (b.taxes.length ? sum(b.taxes) : null);

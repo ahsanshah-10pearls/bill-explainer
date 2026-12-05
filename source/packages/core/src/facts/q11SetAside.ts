@@ -13,5 +13,5 @@ export function q11(b: ExtendedBill) {
   const monthly = amounts.reduce((a, c) => a + c, 0) / amounts.length;
   return fact(method, {
     monthly: round2(monthly), monthsPrinted: amounts.length, annual: round2(monthly * 12), amounts,
-  }, [`based on only ${amounts.length} of 12 months with a printed bill amount; other months not printed`], true);
+  }, amounts.length < 12 ? [`only ${amounts.length} of 12 months printed with a bill amount; other months not printed`] : [], true);
 }

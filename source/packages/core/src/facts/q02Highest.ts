@@ -15,5 +15,7 @@ export function q02(b: ExtendedBill) {
   const incl12 = max(w.incl12Months);
   const caveats = hasNegativeUnits(b) ? [NET_EXPORT_CAVEAT] : [];
   if (!prev12 && !incl12) return emptyFact(method, 'no units printed in the window');
-  return fact(method, { prev12, incl12 }, caveats);
+  const ties = (months: string[], best: { units: number } | null) =>
+    best ? unitsSeries(b, months).filter((x) => x.units === best.units).map((x) => x.month) : [];
+  return fact(method, { prev12, incl12, prev12Ties: ties(w.prev12Months, prev12), incl12Ties: ties(w.incl12Months, incl12) }, caveats);
 }

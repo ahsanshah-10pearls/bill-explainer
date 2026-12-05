@@ -1,5 +1,5 @@
 import type { ExtendedBill } from '../schema/index.js';
-import { addMonths, currentUnits, emptyFact, fact, historyMissing, NO_HISTORY, round2, unitsFor } from './history.js';
+import { addMonths, currentUnits, emptyFact, fact, historyMissing, NET_EXPORT_CAVEAT, NO_HISTORY, round2, unitsFor } from './history.js';
 
 const method = 'current units vs the same month last year';
 
@@ -12,7 +12,7 @@ export function q05(b: ExtendedBill) {
   const diff = current - lastYear;
   return fact(method, {
     current, lastYear, lastYearMonth, diff,
-    pct: lastYear !== 0 ? round2((diff / lastYear) * 100) : null,
+    pct: lastYear > 0 ? round2((diff / lastYear) * 100) : null,
     direction: diff > 0 ? 'more' : diff < 0 ? 'less' : 'same',
-  });
+  }, lastYear <= 0 || current < 0 ? [NET_EXPORT_CAVEAT] : []);
 }
