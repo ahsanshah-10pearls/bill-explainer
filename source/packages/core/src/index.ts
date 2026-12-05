@@ -3,3 +3,4 @@ export * from './schema/index.js';
 export * from './normalize/index.js';
 export * from './csv/index.js';
 export * from './llm/index.js';
+export * from './image/index.js';
