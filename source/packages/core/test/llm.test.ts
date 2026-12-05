@@ -36,6 +36,11 @@ const oaiOk = json({
   choices: [{ message: { content: 'hi', tool_calls: [{ function: { name: 'f', arguments: '{"x":1}' } }] } }],
   usage: { prompt_tokens: 2, completion_tokens: 3 },
 });
+const history: LlmRequest['history'] = [
+  { role: 'user', parts: [{ text: 'q' }] },
+  { role: 'assistant', toolCalls: [{ id: 'c1', name: 'calc', args: { e: '1+1' }, thoughtSignature: 'SIG' }] },
+  { role: 'tool', results: [{ id: 'c1', name: 'calc', result: 2 }] },
+];
 const noSleep = async () => {};
 
 describe('gemini', () => {
@@ -57,7 +62,7 @@ describe('gemini', () => {
     const t = fake([json({ candidates: [{ content: { parts: [{ functionCall: { name: 'f', args: { x: 1 } } }] } }] })]);
     const p = createGemini({ apiKey: 'K', model: 'g1', transport: t });
     const r = await p.generate({ ...req, json: false, tools: [{ name: 'f', description: 'd', parameters: { type: 'object' } }] });
-    expect(r.toolCalls).toEqual([{ name: 'f', args: { x: 1 } }]);
+    expect(r.toolCalls).toEqual([{ id: 'f#0', name: 'f', args: { x: 1 } }]);
     const body = JSON.parse(t.calls[0]!.init.body as string);
     expect(body.tools[0].functionDeclarations[0].name).toBe('f');
     expect(body.generationConfig?.responseMimeType).toBeUndefined();
@@ -82,7 +87,7 @@ describe('openai-compat', () => {
     expect(body.messages[0]).toEqual({ role: 'system', content: 'sys' });
     expect(body.messages[1].content[1]).toEqual({ type: 'image_url', image_url: { url: 'data:image/png;base64,AQID+vs=' } });
     expect(body.response_format).toEqual({ type: 'json_object' });
-    expect(r.toolCalls).toEqual([{ name: 'f', args: { x: 1 } }]);
+    expect(r.toolCalls).toEqual([{ id: 'f#0', name: 'f', args: { x: 1 } }]);
     expect(r.usage).toEqual({ in: 2, out: 3 });
     expect(r.model).toBe('m-actual');
   });
@@ -193,5 +198,71 @@ describe('cache and log', () => {
     const p = withLog(createGemini({ apiKey: '', model: 'g1', transport: fake([geminiOk]) }), (e) => entries.push(e));
     await expect(p.generate(req)).rejects.toBeInstanceOf(MissingApiKeyError);
     expect(entries[0]).toMatchObject({ ok: false, error: 'MissingApiKeyError' });
+  });
+});
+
+describe('empty responses fail', () => {
+  const gem = (r: Response) => createGemini({ apiKey: 'K', model: 'g', transport: fake([r]) });
+  const oai = (r: Response) => createOpenAICompat({ name: 'o', baseUrl: 'https://x', apiKey: 'K', model: 'm', transport: fake([r]) });
+  const retryableModelError = (e: unknown) => e instanceof ModelError && e.retryable;
+  it('gemini: no candidates / blocked / safety / only thoughts / error body', async () => {
+    const e1 = await gem(json({ candidates: [], promptFeedback: { blockReason: 'SAFETY' } })).generate(req).catch((x) => x);
+    expect(retryableModelError(e1)).toBe(true);
+    expect(e1.message).toContain('SAFETY');
+    const e2 = await gem(json({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 't', thought: true }] } }] })).generate(req).catch((x) => x);
+    expect(retryableModelError(e2)).toBe(true);
+    expect(e2.message).toContain('MAX_TOKENS');
+    expect(retryableModelError(await gem(json({ error: { message: 'boom' } })).generate(req).catch((x) => x))).toBe(true);
+  });
+  it('openai-compat: empty choices / empty content / error body', async () => {
+    expect(retryableModelError(await oai(json({ choices: [] })).generate(req).catch((x) => x))).toBe(true);
+    const e = await oai(json({ choices: [{ finish_reason: 'length', message: { content: '' } }] })).generate(req).catch((x) => x);
+    expect(e.message).toContain('length');
+    expect(retryableModelError(await oai(json({ error: { message: 'upstream' } })).generate(req).catch((x) => x))).toBe(true);
+  });
+  it('chain falls back past an empty response and withCache does not store failures', async () => {
+    const bad = oai(json({ choices: [] }));
+    const good = createOpenAICompat({ name: 'g', baseUrl: 'https://y', apiKey: 'K', model: 'mg', transport: fake([oaiOk]) });
+    const chain = createChain([bad, good], { sleep: noSleep });
+    expect((await chain.generate(req)).text).toBe('hi');
+    const store = memoryCache();
+    const cached = withCache(bad, store);
+    await expect(cached.generate(req)).rejects.toBeInstanceOf(ModelError);
+    const t = fake([json({ choices: [] }), oaiOk]);
+    const p = withCache(createOpenAICompat({ name: 'o', baseUrl: 'https://x', apiKey: 'K', model: 'm', transport: t }), store);
+    await expect(p.generate(req)).rejects.toBeInstanceOf(ModelError);
+    expect((await p.generate(req)).text).toBe('hi');
+    expect(t.calls).toHaveLength(2);
+  });
+});
+
+describe('tool-call history', () => {
+  it('gemini maps history to model functionCall (with thoughtSignature) and functionResponse', async () => {
+    const t = fake([json({ candidates: [{ content: { parts: [{ functionCall: { name: 'calc', args: {} }, thoughtSignature: 'S2' }] } }] })]);
+    const r = await createGemini({ apiKey: 'K', model: 'g', transport: t }).generate({ ...req, json: false, history });
+    expect(r.toolCalls).toEqual([{ id: 'calc#0', name: 'calc', args: {}, thoughtSignature: 'S2' }]);
+    const c = JSON.parse(t.calls[0]!.init.body as string).contents;
+    expect(c).toHaveLength(4);
+    expect(c[0]).toEqual({ role: 'user', parts: [{ text: 'q' }] });
+    expect(c[1]).toEqual({ role: 'model', parts: [{ functionCall: { name: 'calc', args: { e: '1+1' } }, thoughtSignature: 'SIG' }] });
+    expect(c[2]).toEqual({ role: 'user', parts: [{ functionResponse: { name: 'calc', response: { result: 2 } } }] });
+    expect(c[3].parts[0]).toEqual({ text: 'hello' });
+  });
+  it('openai-compat maps history to assistant tool_calls and role tool messages', async () => {
+    const t = fake([oaiOk]);
+    await createOpenAICompat({ name: 'o', baseUrl: 'https://x', apiKey: 'K', model: 'm', transport: t }).generate({ ...req, json: false, history });
+    const m = JSON.parse(t.calls[0]!.init.body as string).messages;
+    expect(m.map((x: { role: string }) => x.role)).toEqual(['system', 'user', 'assistant', 'tool', 'user']);
+    expect(m[2]).toEqual({ role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'calc', arguments: '{"e":"1+1"}' } }] });
+    expect(m[3]).toEqual({ role: 'tool', tool_call_id: 'c1', content: '2' });
+  });
+  it('history is part of the cache key', async () => {
+    let n = 0;
+    const inner: Provider = { name: 'c', model: 'cm', async generate() { n++; return { text: 'x', model: 'cm' }; } };
+    const p = withCache(inner, memoryCache());
+    await p.generate(req);
+    await p.generate({ ...req, history });
+    await p.generate({ ...req, history });
+    expect(n).toBe(2);
   });
 });

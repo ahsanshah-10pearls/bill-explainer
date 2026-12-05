@@ -5,8 +5,22 @@ export interface ToolDef {
   /** JSON-schema object describing the arguments. */
   parameters: Record<string, unknown>;
 }
+export interface ToolCall {
+  id: string;
+  name: string;
+  args: unknown;
+  /** Opaque Gemini thought signature; must be echoed back with the call. */
+  thoughtSignature?: string;
+}
+export interface ToolResult { id: string; name: string; result: unknown }
+export type Turn =
+  | { role: 'user'; parts: Part[] }
+  | { role: 'assistant'; text?: string; toolCalls?: ToolCall[] }
+  | { role: 'tool'; results: ToolResult[] };
 export interface LlmRequest {
   system: string;
+  /** Earlier turns; `parts` stays the newest user turn. */
+  history?: Turn[];
   parts: Part[];
   json?: boolean;
   tools?: ToolDef[];
@@ -14,7 +28,7 @@ export interface LlmRequest {
 }
 export interface LlmResponse {
   text: string;
-  toolCalls?: { name: string; args: unknown }[];
+  toolCalls?: ToolCall[];
   model: string;
   usage?: { in: number; out: number };
 }

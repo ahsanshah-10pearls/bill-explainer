@@ -1,4 +1,4 @@
-import type { CacheStore, LlmRequest, LlmResponse, Provider } from './types.js';
+import type { CacheStore, LlmRequest, Part, LlmResponse, Provider } from './types.js';
 
 export async function sha256Hex(data: Uint8Array | string): Promise<string> {
   const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
@@ -7,10 +7,13 @@ export async function sha256Hex(data: Uint8Array | string): Promise<string> {
 }
 
 export async function cacheKey(model: string, req: LlmRequest): Promise<string> {
-  const parts = await Promise.all(
-    req.parts.map(async (p) => ('text' in p ? { text: p.text } : { image: await sha256Hex(p.image), mime: p.mime })),
+  const hashParts = (ps: Part[]) =>
+    Promise.all(ps.map(async (p) => ('text' in p ? { text: p.text } : { image: await sha256Hex(p.image), mime: p.mime })));
+  const parts = await hashParts(req.parts);
+  const history = await Promise.all(
+    (req.history ?? []).map(async (t) => (t.role === 'user' ? { ...t, parts: await hashParts(t.parts) } : t)),
   );
-  return sha256Hex(JSON.stringify({ promptVersion: req.promptVersion, model, system: req.system, parts, tools: req.tools ?? null, json: !!req.json }));
+  return sha256Hex(JSON.stringify({ promptVersion: req.promptVersion, model, system: req.system, history, parts, tools: req.tools ?? null, json: !!req.json }));
 }
 
 export function memoryCache(): CacheStore {
