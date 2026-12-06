@@ -82,8 +82,28 @@ describe('Q1 time-of-use vs net metering (final review #2)', () => {
     const n = mk(); n.extras.notes = ['NET METERING CONNECTION'];
     expect(computeFacts(n).Q1.values.detected).toBe(true);
   });
-  it('a credit (CR) current bill counts as evidence', () => {
-    expect(computeFacts(mk({ current_bill: -38209 })).Q1.values.detected).toBe(true);
+  it('a credit (CR) current bill alone is not net metering (overpayment or adjustment)', () => {
+    expect(computeFacts(mk({ current_bill: -38209 })).Q1.values.detected).toBe(false);
+  });
+  it('a credit supports other evidence', () => {
+    const b = mk({ current_bill: -38209 });
+    b.extras.net_metering.detected = true;
+    expect(computeFacts(b).Q1.values.evidence).toContain('current bill is a credit (CR)');
+  });
+});
+
+describe('Q8 and Q2 window details', () => {
+  it('Q8 counts every printed month before the bill month, even past 12', () => {
+    const history = months([2025, 1], 14).map((m) => row(m, { units: 100, bill_amount: 1000, payment_amount: 1000 }));
+    const q = computeFacts(mk({ bill_month: '2026-03', history })).Q8;
+    expect(q.values.paidSummary).toBe('14 of 14 paid');
+  });
+  it('Q2 notes when the two 12-month windows peak in different months', () => {
+    const units = [75, 60, 50, 40, 40, 40, 40, 40, 40, 50, 70, 60, 58];
+    const history = months([2025, 9], 13).map((m, i) => row(m, { units: units[i] }));
+    const q = computeFacts(mk({ bill_month: '2026-09', history })).Q2;
+    expect(q.values.windowsAgree).toBe(false);
+    expect(q.values.note).toContain('not a tie');
   });
 });
 

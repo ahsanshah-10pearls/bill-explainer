@@ -18,13 +18,12 @@ export function q01(b: ExtendedBill) {
 
   const printedText = [...b.extras.notes, b.tariff ?? ''].some((t) => NET_TEXT.test(t));
   if (printedText && !evidence.some((e) => NET_TEXT.test(e))) evidence.push('"NET METERING" printed on the bill');
-  const credit = b.current_bill !== null && b.current_bill < 0;
-  if (credit) evidence.push('current bill is a credit (CR)');
-
-  const detected = b.extras.net_metering.detected || hasNegativeUnits(b) || importExport || printedText || credit;
+  const detected = b.extras.net_metering.detected || hasNegativeUnits(b) || importExport || printedText;
+  // A credit alone can come from overpayment or an adjustment, so it only supports other evidence.
+  if (detected && b.current_bill !== null && b.current_bill < 0) evidence.push('current bill is a credit (CR)');
   if (!detected && timeOfUse) evidence.push('time-of-use (peak/off-peak) registers, which is a standard connection; no import/export or negative units');
   if (!detected && rows.length === 1 && !evidence.some((e) => /single/i.test(e))) {
     evidence.push('single energy meter row, no export units');
   }
-  return fact('extras.net_metering OR printed NET METERING text OR negative units OR import/export meter rows OR credit bill', { detected, evidence, tariff: b.tariff });
+  return fact('extras.net_metering OR printed NET METERING text OR negative units OR import/export meter rows', { detected, evidence, tariff: b.tariff });
 }

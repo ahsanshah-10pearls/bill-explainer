@@ -19,7 +19,10 @@ export function q02(b: ExtendedBill) {
     best ? unitsSeries(b, months).filter((x) => x.units === best.units).map((x) => x.month) : [];
   const prev12Ties = ties(w.prev12Months, prev12);
   const incl12Ties = ties(w.incl12Months, incl12);
+  const windowsAgree = !!prev12 && !!incl12 && prev12.month === incl12.month;
+  const note = windowsAgree || !prev12 || !incl12 ? null
+    : `The 12 months before the bill month peak in ${prev12.monthLabel} (${prev12.units}); counting the bill month instead, the 12-month peak is ${incl12.monthLabel} (${incl12.units}). These are two different windows, not a tie.`;
   return fact(method, {
-    prev12, incl12, prev12Ties, incl12Ties, prev12TiesLabels: monthLabels(prev12Ties), incl12TiesLabels: monthLabels(incl12Ties),
+    prev12, incl12, windowsAgree, note, prev12Ties, incl12Ties, prev12TiesLabels: monthLabels(prev12Ties), incl12TiesLabels: monthLabels(incl12Ties),
   }, caveats);
 }
