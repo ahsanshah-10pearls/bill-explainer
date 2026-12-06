@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { diffBills, diffByType, extractBill, type ExtendedBill, type ImagePrep, type Provider, type TypeDiff } from '@bill/core';
 import { browserPrep } from '../lib/browserPrep';
 import { browserProvider } from '../lib/llmClient';
-import { amount, label } from '../lib/format';
+import { amount, label, money, num } from '../lib/format';
 import { SAMPLES } from './Upload';
 import { ErrorBanner } from '../components/ErrorBanner';
 
@@ -11,15 +11,19 @@ export function classify(delta: number | null): string {
   if (delta == null || delta === 0) return '';
   return delta > 0 ? 'text-red-700 bg-red-50' : 'text-green-700 bg-green-50';
 }
-const signed = (d: number | null) => (d == null ? '—' : `${d > 0 ? '+' : ''}${amount(d)}`);
-const show = (v: unknown) => (v == null ? '—' : typeof v === 'number' ? amount(v) : String(v));
+/** Money fields: exact decimals, negatives shown as credits. Other numbers (units, readings, kW) drop ".00". */
+const MONEY = new Set(['total_charges', 'total_taxes', 'current_bill', 'arrears', 'payable_within_due_date', 'payable_after_due_date']);
+const signed = (d: number | null, isMoney: boolean) => (d == null ? '—' : `${d > 0 ? '+' : ''}${isMoney ? amount(d) : num(d)}`);
+const show = (v: unknown, isMoney: boolean) => (v == null ? '—' : typeof v === 'number' ? (isMoney ? money(v) : num(v)) : String(v));
 
 /** Only money and consumption deltas get red/green; readings and load are not good/bad. */
-const COLORED = new Set(['units_consumed', 'total_charges', 'total_taxes', 'current_bill', 'arrears', 'payable_within_due_date', 'payable_after_due_date']);
+const COLORED = new Set(['units_consumed', ...MONEY]);
 
 function DiffTable({ title, rows, testPrefix, colorAll }: {
   title: string; rows: { key: string; name: string; a: unknown; b: unknown; delta: number | null }[]; testPrefix: string; colorAll?: boolean;
 }) {
+  // colorAll tables (charges, taxes by type) are all money.
+  const isMoney = (key: string) => !!colorAll || MONEY.has(key);
   return (
     <section>
       <h2 className="mb-2 font-semibold">{title}</h2>
@@ -30,9 +34,9 @@ function DiffTable({ title, rows, testPrefix, colorAll }: {
             {rows.map((r) => (
               <tr key={r.key} className="border-t border-slate-100">
                 <td className="p-2">{r.name}</td>
-                <td className="p-2 text-right tabular-nums">{show(r.a)}</td>
-                <td className="p-2 text-right tabular-nums">{show(r.b)}</td>
-                <td data-testid={`${testPrefix}-${r.key}`} className={`p-2 text-right tabular-nums ${colorAll || COLORED.has(r.key) ? classify(r.delta) : ''}`}>{signed(r.delta)}</td>
+                <td className="p-2 text-right tabular-nums">{show(r.a, isMoney(r.key))}</td>
+                <td className="p-2 text-right tabular-nums">{show(r.b, isMoney(r.key))}</td>
+                <td data-testid={`${testPrefix}-${r.key}`} className={`p-2 text-right tabular-nums ${colorAll || COLORED.has(r.key) ? classify(r.delta) : ''}`}>{signed(r.delta, isMoney(r.key))}</td>
               </tr>
             ))}
           </tbody>

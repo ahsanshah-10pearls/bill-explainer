@@ -35,6 +35,15 @@ describe('Compare', () => {
     expect(screen.getByTestId('delta-sanctioned_load_kw').className).not.toContain('red');
     expect(screen.getByTestId('delta-current_bill').className).toContain('red');
   });
+  it('shows negative money as a credit and keeps money decimals', async () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:b', revokeObjectURL: () => {} }));
+    const l: Provider = { name: 'f', model: 'f', async generate() { return { text: JSON.stringify({ ...ke0008, payable_within_due_date: -54770 }), model: 'f' }; } };
+    const { container } = render(<Compare a={ke0008} aImageUrl="blob:a" llm={l} prep={prep} onBack={() => {}} />);
+    fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [new File(['x'], 'b.png', { type: 'image/png' })] } });
+    const row = (await screen.findByTestId('delta-payable_within_due_date')).closest('tr')!;
+    expect(row.textContent).toContain('54,770.00 credit');
+    expect(row.textContent).toContain('3,430.00');
+  });
   it('shows an error when a sample fails to load', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     render(<Compare a={ke0008} aImageUrl="blob:a" llm={llm} prep={prep} onBack={() => {}} />);
@@ -46,7 +55,11 @@ describe('Compare', () => {
     const { container } = render(<Compare a={ke0008} aImageUrl="blob:a" llm={llm} prep={prep} onBack={() => {}} />);
     fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [new File(['x'], 'b.png', { type: 'image/png' })] } });
     const cell = await screen.findByTestId('delta-units_consumed');
-    expect(cell.textContent).toBe('+49.00');
+    expect(cell.textContent).toBe('+49');
+    const unitsRow = cell.closest('tr')!;
+    expect(unitsRow.textContent).toContain('151');
+    expect(unitsRow.textContent).not.toContain('151.00');
+    expect(screen.getByText('Sanctioned load (kW)')).toBeTruthy();
     expect(cell.className).toContain('red');
     expect(screen.getByText('Charges by type')).toBeTruthy();
     expect(screen.getByText('Taxes by type')).toBeTruthy();

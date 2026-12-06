@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { RateLimitedError } from '@bill/core';
+import { RateLimitedError, type ImagePrep, type Provider } from '@bill/core';
+import { App } from '../src/App';
 import { Upload } from '../src/screens/Upload';
 import { BillView } from '../src/screens/BillView';
 import { ErrorBanner } from '../src/components/ErrorBanner';
@@ -42,6 +43,48 @@ describe('BillView', () => {
     expect(screen.getByRole('table', { name: 'Charges' }).querySelectorAll('tbody tr')).toHaveLength(6);
     expect(screen.getByRole('table', { name: 'Taxes' }).querySelectorAll('tbody tr')).toHaveLength(3);
     expect(screen.getByText('663.51')).toBeTruthy();
+  });
+});
+
+describe('SummaryCards credit', () => {
+  it('shows a negative payable as a credit', () => {
+    render(<BillView bill={{ ...ke0008, payable_within_due_date: -54770 }} warnings={[]} imageUrl="blob:x" onReset={vi.fn()} />);
+    expect(screen.getByText('Rs 54,770 credit')).toBeTruthy();
+    expect(screen.queryByText(/Rs -/)).toBeNull();
+  });
+});
+
+describe('BillView keeps state across Compare', () => {
+  it('keeps the Ask chat after visiting Compare and coming back', async () => {
+    const llm: Provider = { name: 'f', model: 'f', async generate() { return { text: 'It is a standard connection.', model: 'f' }; } };
+    render(<BillView bill={ke0008} warnings={[]} imageUrl="blob:x" onReset={vi.fn()} llm={llm} />);
+    fireEvent.click(screen.getAllByTestId('chip')[0]!);
+    await screen.findByText('It is a standard connection.');
+    fireEvent.click(screen.getByRole('button', { name: 'Compare with another bill' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to your bill' }));
+    expect(screen.getByText('It is a standard connection.')).toBeTruthy();
+  });
+});
+
+describe('App owns the bill image URL', () => {
+  it('keeps the same live object URL through Compare and back', async () => {
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:bill-a');
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const llm: Provider = { name: 'f', model: 'f', async generate() { return { text: JSON.stringify(ke0008), model: 'f' }; } };
+    const prep = { async prepare(b: Uint8Array, m: string) { return { bytes: b, mime: m }; } } as unknown as ImagePrep;
+    const { container } = render(<App llm={llm} prep={prep} />);
+    const file = new File(['x'], 'a.png', { type: 'image/png' });
+    Object.defineProperty(file, 'arrayBuffer', { value: async () => new ArrayBuffer(1) });
+    fireEvent.change(fileInput(container), { target: { files: [file] } });
+    await screen.findByRole('button', { name: 'Compare with another bill' });
+    expect((screen.getByAltText('Your bill') as HTMLImageElement).src).toBe('blob:bill-a');
+    fireEvent.click(screen.getByRole('button', { name: 'Compare with another bill' }));
+    expect((screen.getByAltText('Bill A') as HTMLImageElement).src).toBe('blob:bill-a');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to your bill' }));
+    expect((screen.getByAltText('Your bill') as HTMLImageElement).src).toBe('blob:bill-a');
+    expect(revoke).not.toHaveBeenCalledWith('blob:bill-a');
+    expect(create).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
   });
 });
 

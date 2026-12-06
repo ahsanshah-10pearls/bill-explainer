@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import type { ExtendedBill } from '@bill/core';
+import type { ExtendedBill, ImagePrep, Provider } from '@bill/core';
+import { browserPrep } from '../lib/browserPrep';
+import { browserProvider } from '../lib/llmClient';
 import { SummaryCards } from '../components/SummaryCards';
 import { ChargesTable } from '../components/ChargesTable';
 import { TaxesTable } from '../components/TaxesTable';
@@ -7,15 +9,18 @@ import { Readings } from '../components/Readings';
 import { Warnings } from '../components/Warnings';
 import { HistoryChart } from '../components/HistoryChart';
 import { LineItemExplain } from '../components/LineItemExplain';
-import { Ask } from './Ask';
+import { Ask, type Msg } from './Ask';
 import { Compare } from './Compare';
 
-export function BillView({ bill, warnings, imageUrl, onReset }: {
-  bill: ExtendedBill; warnings: string[]; imageUrl: string; onReset: () => void;
+export function BillView({ bill, warnings, imageUrl, onReset, llm = browserProvider, prep = browserPrep }: {
+  bill: ExtendedBill; warnings: string[]; imageUrl: string; onReset: () => void; llm?: Provider; prep?: ImagePrep;
 }) {
   const [zoom, setZoom] = useState(false);
   const [comparing, setComparing] = useState(false);
-  if (comparing) return <Compare a={bill} aImageUrl={imageUrl} onBack={() => setComparing(false)} />;
+  // The chat lives here, not in Ask, so it survives a visit to Compare (Ask unmounts meanwhile).
+  // BillView is mounted once per decoded bill, so the chat is per bill.
+  const [chat, setChat] = useState<Msg[]>([]);
+  if (comparing) return <Compare a={bill} aImageUrl={imageUrl} onBack={() => setComparing(false)} llm={llm} prep={prep} />;
   return (
     <div className="mx-auto max-w-5xl p-4">
       <button type="button" onClick={onReset} className="mb-4 text-sm font-medium text-emerald-700 underline">Decode another bill</button>
@@ -36,7 +41,7 @@ export function BillView({ bill, warnings, imageUrl, onReset }: {
           <Readings bill={bill} />
           <HistoryChart history={bill.history} billMonth={bill.bill_month} />
           <LineItemExplain bill={bill} />
-          <Ask bill={bill} />
+          <Ask bill={bill} llm={llm} messages={chat} onMessages={setChat} />
         </div>
       </div>
     </div>

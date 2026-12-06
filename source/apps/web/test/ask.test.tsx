@@ -37,6 +37,31 @@ describe('Ask', () => {
     await screen.findByText('answer 2');
     expect(calls[1]!.history!.length).toBeGreaterThanOrEqual(2);
   });
+  it('clears and disables the input while the answer is pending', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const llm: Provider = { name: 'f', model: 'f', async generate() { await gate; return { text: 'Done.', model: 'f' }; } };
+    render(<Ask bill={ke0008} llm={llm} />);
+    const input = screen.getByLabelText('Your question') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Why so high?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    expect(input.value).toBe('');
+    expect(input.disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Ask' }) as HTMLButtonElement).disabled).toBe(true);
+    release();
+    expect(await screen.findByText('Done.')).toBeTruthy();
+    expect(input.disabled).toBe(false);
+  });
+  it('keeps the failed typed question for Retry without putting it back in the input', async () => {
+    const llm: Provider = { name: 'f', model: 'f', async generate() { throw new Error('down'); } };
+    render(<Ask bill={ke0008} llm={llm} />);
+    const input = screen.getByLabelText('Your question') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Why so high?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(input.value).toBe('');
+  });
   it('shows an error with the failed question retryable', async () => {
     const llm: Provider = { name: 'f', model: 'f', async generate() { throw new Error('down'); } };
     render(<Ask bill={ke0008} llm={llm} />);

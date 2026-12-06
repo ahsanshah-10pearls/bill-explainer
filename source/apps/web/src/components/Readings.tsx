@@ -1,4 +1,4 @@
-import { amount } from '../lib/format';
+import { money } from '../lib/format';
 import type { ExtendedBill } from '@bill/core';
 
 const n = (v: number | null) => (v == null ? '—' : String(v));
@@ -12,7 +12,7 @@ export function Readings({ bill }: { bill: ExtendedBill }) {
         <div><dt className="text-xs text-slate-500">Current</dt><dd>{n(bill.current_reading)}</dd></div>
         <div><dt className="text-xs text-slate-500">Units</dt><dd>{n(bill.units_consumed)}</dd></div>
         <div className="col-span-3 text-xs text-slate-500">
-          Arrears: {amount(bill.arrears)} · Read {bill.reading_date ?? '—'} · Issued {bill.issue_date ?? '—'}
+          Arrears: {money(bill.arrears)} · Read {bill.reading_date ?? '—'} · Issued {bill.issue_date ?? '—'}
         </div>
       </dl>
     </section>
