@@ -124,6 +124,15 @@ The tuning history is in `eval/HISTORY.md`:
 - **One codebase.** TypeScript throughout: `packages/core` (browser-safe), `apps/cli` and `apps/web`. The web app talks to models only through a small `/api/llm` proxy that holds the keys.
 - **Eval first.** The 5 training bills were labelled by Claude and verified field by field by a human (`eval/ground-truth/VERIFIED.md`, including the rulings for ambiguous layouts). Every prompt change is scored against these labels.
 
+## Deployment (Vercel, free tier)
+
+The web app is a static Vite build plus one serverless function, `apps/web/api/llm.js` (prebuilt from `apps/web/server/`; regenerate with `npm -w @bill/web run bundle:api`). Visitors never need a key: the function holds it.
+
+1. Import the repository in Vercel (or run `npx vercel` from `source/apps/web`).
+2. Set **Root Directory** to `source/apps/web`. `vercel.json` installs from the workspace root (`cd ../.. && npm ci`) and serves `dist/`.
+3. Add environment variables, the same names as `.env.example`: at least `GEMINI_API_KEY`, plus `MODEL_PROVIDER`, `MODEL_NAME`, `FALLBACK_CHAIN`, `ANSWER_MODEL_PROVIDER`, `ANSWER_MODEL_NAME`, `ANSWER_FALLBACK_CHAIN`, `WEB_EXTRACT_MODEL_PROVIDER`, `WEB_EXTRACT_MODEL_NAME`, `WEB_EXTRACT_FALLBACK_CHAIN` and `WEB_LLM_TIMEOUT_MS`. Add `OPENROUTER_API_KEY` and `GROQ_API_KEY` only if the chains name those providers.
+4. Deploy. The proxy rate-limits by IP and only accepts the bundled prompts and allow-listed models.
+
 ## Limitations
 
 - **Free-tier quotas are tight.** The strongest models allow about 20 requests a day per project. A full 10-bill run uses about 10–15 of them, so a second full run on the same day may fall back to weaker models. The guard then marks those bills to re-run instead of accepting them.
@@ -131,4 +140,3 @@ The tuning history is in `eval/HISTORY.md`:
 - **Estimates are simple.** Q10 (next month's units) uses same month last year × the year-on-year ratio, and falls back to the recent 3-month average when that ratio is unstable. Q12 scales variable charges linearly and ignores tariff slabs. Both are labelled as estimates in the answers.
 - **Net-metered bills** with several meter registers have no single reading pair, so the readings are null by design. Units are null when no single figure is printed.
 - **Large HEIC or WebP photos** are fully decoded in the browser before resizing. JPEG and PNG are resized while decoding.
-- **Public URL:** see the deployment section once it's deployed.
