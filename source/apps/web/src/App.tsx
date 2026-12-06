@@ -3,6 +3,7 @@ import { extractBill, type ExtendedBill } from '@bill/core';
 import { browserPrep } from './lib/browserPrep';
 import { browserProvider } from './lib/llmClient';
 import { Upload } from './screens/Upload';
+import { Batch } from './screens/Batch';
 import { BillView } from './screens/BillView';
 import { ErrorBanner } from './components/ErrorBanner';
 
@@ -14,6 +15,7 @@ type State =
 
 export function App() {
   const [st, setSt] = useState<State>({ s: 'idle' });
+  const [batch, setBatch] = useState(false);
 
   const run = useCallback(async (file: File, url: string) => {
     setSt({ s: 'loading', file, url });
@@ -35,7 +37,8 @@ export function App() {
 
   useEffect(() => () => { if (st.s !== 'idle') URL.revokeObjectURL(st.url); }, [st]);
 
-  if (st.s === 'idle') return <Upload onFile={onFile} onSample={onSample} />;
+  if (batch) return <Batch onBack={() => setBatch(false)} />;
+  if (st.s === 'idle') return <Upload onFile={onFile} onSample={onSample} onBatch={() => setBatch(true)} />;
   if (st.s === 'done') return <BillView bill={st.bill} warnings={st.warnings} imageUrl={st.url} onReset={reset} />;
   return (
     <div className="mx-auto max-w-xl space-y-4 p-4">

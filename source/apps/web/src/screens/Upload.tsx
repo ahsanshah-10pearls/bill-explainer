@@ -9,7 +9,7 @@ export const SAMPLES = [
 ];
 export const NOT_IMAGE = "This file isn't an image. Upload a PNG or JPG photo of your bill.";
 
-export function Upload({ onFile, onSample }: { onFile: (f: File) => void; onSample: (id: string) => void }) {
+export function Upload({ onFile, onSample, onBatch }: { onFile: (f: File) => void; onSample: (id: string) => void; onBatch?: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -54,6 +54,11 @@ export function Upload({ onFile, onSample }: { onFile: (f: File) => void; onSamp
           </button>
         ))}
       </div>
+      {onBatch && (
+        <button type="button" onClick={onBatch} className="mt-8 text-sm font-medium text-emerald-700 underline">
+          Have a folder of bills? Use batch mode
+        </button>
+      )}
     </div>
   );
 }

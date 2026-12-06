@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import {
-  answerStandard, extractBill, nullLevel1, providerFromBillId, toLevel1,
+  generateBill, UNREADABLE_ANSWER, FAILED_ANSWER,
   type ImagePrep, type Level1, type LlmRequest, type Provider,
 } from '@bill/core';
 import { readLevel1Template, readLevel2Template, writeLevel1, writeLevel2 } from '../io/csv.js';
@@ -22,8 +22,7 @@ export interface GenerateResult {
   reportFile: string;
 }
 
-export const UNREADABLE_ANSWER = "I couldn't read this bill clearly enough to answer this question.";
-export const FAILED_ANSWER = "I couldn't produce an answer for this question from the bill.";
+export { UNREADABLE_ANSWER, FAILED_ANSWER };
 
 const MIMES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
 
@@ -78,44 +77,40 @@ export async function runGenerate(opts: GenerateOptions, deps: GenerateDeps): Pr
     const ex = tap(deps.llm, refresh.has(id));
     const an = tap(answerBase, refresh.has(id));
     report[id] = entry;
-    let level1: Level1 | undefined;
-    let answers: Record<string, string> = {};
-    try {
-      const imgPath = findImage(opts.billsDir, id);
-      if (!imgPath) throw new Error(`No image for ${id} in ${opts.billsDir}`);
-      const bytes = new Uint8Array(await readFile(imgPath));
-      const r = await extractBill(
-        { bytes, mime: MIMES[extname(imgPath).toLowerCase()] ?? 'image/jpeg', billId: id },
-        { llm: ex.llm, prep: deps.prep },
-      );
-      entry.extractModel = ex.last();
-      if (approved && !(entry.extractModel && approved.has(entry.extractModel))) {
-        // Not submission quality: drop the cached entries so a later run retries.
-        for (const c of ex.calls) if (!approved.has(c.model)) await deps.llm.invalidate?.(c.req);
-        throw new Error(`extracted by ${entry.extractModel}, not approved, rerun later`);
-      }
-      level1 = toLevel1(r.bill);
-      entry.warnings = r.warnings;
-      entry.promptVersion = r.promptVersion;
-      try {
-        try {
-          answers = await answerStandard(r.bill, qs, { llm: an.llm });
-        } finally {
-          entry.answerModel = an.last();
-        }
-      } catch (e) {
-        failedAnswering.push(id);
-        entry.answerError = msg(e);
-        warn(`ERROR ${id}: answering failed: ${msg(e)}`);
-        answers = Object.fromEntries(qs.map((q) => [q.question_id, FAILED_ANSWER]));
-      }
-    } catch (e) {
+    const o = await generateBill(
+      id,
+      async () => {
+        const imgPath = findImage(opts.billsDir, id);
+        if (!imgPath) throw new Error(`No image for ${id} in ${opts.billsDir}`);
+        return { bytes: new Uint8Array(await readFile(imgPath)), mime: MIMES[extname(imgPath).toLowerCase()] ?? 'image/jpeg' };
+      },
+      qs,
+      {
+        llm: ex.llm, answerLlm: an.llm, prep: deps.prep,
+        afterExtract: async () => {
+          entry.extractModel = ex.last();
+          if (approved && !(entry.extractModel && approved.has(entry.extractModel))) {
+            // Not submission quality: drop the cached entries so a later run retries.
+            for (const c of ex.calls) if (!approved.has(c.model)) await deps.llm.invalidate?.(c.req);
+            throw new Error(`extracted by ${entry.extractModel}, not approved, rerun later`);
+          }
+        },
+      },
+    );
+    entry.answerModel = an.last();
+    entry.warnings = o.warnings;
+    entry.promptVersion = o.promptVersion;
+    if (o.extractError) {
       failedExtraction.push(id);
-      entry.error = msg(e);
-      warn(`ERROR ${id}: extraction failed: ${msg(e)}`);
-      level1 = nullLevel1(providerFromBillId(id));
-      answers = Object.fromEntries(qs.map((q) => [q.question_id, UNREADABLE_ANSWER]));
+      entry.error = o.extractError;
+      warn(`ERROR ${id}: extraction failed: ${o.extractError}`);
+    } else if (o.answerError) {
+      failedAnswering.push(id);
+      entry.answerError = o.answerError;
+      warn(`ERROR ${id}: answering failed: ${o.answerError}`);
     }
+    const level1 = o.level1;
+    const answers = o.answers;
     level1Rows.push({ bill_id: id, json: level1 });
     answersByBill.set(id, answers);
     const status = entry.error ? 'EXTRACTION FAILED' : entry.answerError ? 'answering failed' : 'ok';

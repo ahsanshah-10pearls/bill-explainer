@@ -5,6 +5,9 @@ import { ChargesTable } from '../components/ChargesTable';
 import { TaxesTable } from '../components/TaxesTable';
 import { Readings } from '../components/Readings';
 import { Warnings } from '../components/Warnings';
+import { HistoryChart } from '../components/HistoryChart';
+import { LineItemExplain } from '../components/LineItemExplain';
+import { Ask } from './Ask';
 
 export function BillView({ bill, warnings, imageUrl, onReset }: {
   bill: ExtendedBill; warnings: string[]; imageUrl: string; onReset: () => void;
@@ -27,6 +30,9 @@ export function BillView({ bill, warnings, imageUrl, onReset }: {
           <ChargesTable rows={bill.charges} total={bill.total_charges} />
           <TaxesTable rows={bill.taxes} total={bill.total_taxes} />
           <Readings bill={bill} />
+          <HistoryChart history={bill.history} billMonth={bill.bill_month} />
+          <LineItemExplain bill={bill} />
+          <Ask bill={bill} />
         </div>
       </div>
     </div>
