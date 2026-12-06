@@ -60,6 +60,7 @@ describe('browserPrep memory bounds', () => {
   const png = (w: number, h: number) => {
     const b = new Uint8Array(32);
     b.set([0x89, 0x50, 0x4e, 0x47]);
+    b.set([0x49, 0x48, 0x44, 0x52], 12);
     new DataView(b.buffer).setUint32(16, w);
     new DataView(b.buffer).setUint32(20, h);
     return b;
