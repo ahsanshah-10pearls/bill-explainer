@@ -4,7 +4,8 @@ import { resolve } from 'node:path';
 import { checkSubmission } from './submission/check.js';
 import { AllBillsFailedError, runEval } from './commands/eval.js';
 import { appendFileSync, mkdirSync } from 'node:fs';
-import { withCache, withLog } from '@bill/core';
+import { withCache, withLog, type Provider } from '@bill/core';
+import { recordingStore, replayProvider, writeManifest } from './llm/replay.js';
 import { buildAnswerProvidersFromEnv, buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
 import { fileCache } from './llm/fileCache.js';
 import { runGenerate } from './commands/generate.js';
@@ -28,19 +29,27 @@ async function main(argv: string[]): Promise<number> {
       args: rest,
       options: {
         prompt: { type: 'string' }, bills: { type: 'string' }, note: { type: 'string' },
+        replay: { type: 'boolean' }, snapshot: { type: 'boolean' }, 'cache-dir': { type: 'string' },
         'ground-truth': { type: 'string' }, images: { type: 'string' }, runs: { type: 'string' }, history: { type: 'string' },
       },
     });
     const base = process.env.INIT_CWD ?? process.cwd();
-    loadEnv(resolve(base, '.env'));
-    mkdirSync(resolve(base, 'logs/llm'), { recursive: true });
-    const logFile = resolve(base, `logs/llm/${new Date().toISOString().slice(0, 10)}.jsonl`);
-    const llm = withCache(
-      withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
-      fileCache(resolve(base, '.cache/llm')),
-    );
+    const snapDir = resolve(base, values['cache-dir'] ?? 'eval/cache');
+    let llm: Provider;
+    if (values.replay) {
+      llm = replayProvider(snapDir);
+    } else {
+      loadEnv(resolve(base, '.env'));
+      mkdirSync(resolve(base, 'logs/llm'), { recursive: true });
+      const logFile = resolve(base, `logs/llm/${new Date().toISOString().slice(0, 10)}.jsonl`);
+      const store = values.snapshot ? recordingStore(fileCache(resolve(base, '.cache/llm')), snapDir) : fileCache(resolve(base, '.cache/llm'));
+      llm = withCache(
+        withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
+        store,
+      );
+    }
     try {
-    await runEval(
+    const res = await runEval(
       {
         groundTruthDir: resolve(base, values['ground-truth'] ?? 'eval/ground-truth'),
         imagesDir: resolve(base, values.images ?? '../data/train/bills'),
@@ -49,13 +58,18 @@ async function main(argv: string[]): Promise<number> {
         ...(values.prompt ? { prompt: values.prompt } : {}),
         ...(values.bills ? { bills: values.bills.split(',').map((s) => s.trim()).filter(Boolean) } : {}),
         ...(values.note ? { note: values.note } : {}),
+        ...(values.replay ? { noWrite: true } : {}),
       },
       { llm, prep: sharpPrep },
     );
+    if (values.snapshot) writeManifest(snapDir, { model: res.run.model, prompt: res.run.prompt });
+
     } catch (e) {
-      if (!(e instanceof AllBillsFailedError)) throw e;
-      console.error(e.message);
-      return 1;
+      if (e instanceof AllBillsFailedError || (e instanceof Error && /cache miss/.test(e.message))) {
+        console.error(e.message);
+        return 1;
+      }
+      throw e;
     }
     return 0;
   }
@@ -92,7 +106,7 @@ async function main(argv: string[]): Promise<number> {
     }
     return 0;
   }
-  console.error('Usage: bill generate [--bills <dir>] [--templates <dir>] [--out <dir>] [--refresh id,...] | bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."]');
+  console.error('Usage: bill generate [--bills <dir>] [--templates <dir>] [--out <dir>] [--refresh id,...] | bill check-submission [--root <dir>] [--templates <dir>] | bill eval [--prompt extract.vN] [--bills id,...] [--note "..."] [--replay | --snapshot] [--cache-dir <dir>]');
   return 2;
 }
 

@@ -14,6 +14,8 @@ export interface EvalOptions {
   prompt?: string;
   bills?: string[];
   note?: string;
+  /** Replay mode: do not write run files or HISTORY rows. */
+  noWrite?: boolean;
 }
 export interface EvalDeps { llm: Provider; prep: ImagePrep; now?: () => Date; log?: (s: string) => void; warn?: (s: string) => void }
 
@@ -88,6 +90,7 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
     } catch (e) {
       // A failed extraction scores as all-wrong rather than aborting the run.
       const msg = e instanceof Error ? e.message : String(e);
+      if (/cache miss/.test(msg)) throw e instanceof Error ? e : new Error(msg);
       bills.push({
         billId: id,
         level1: Object.entries(toLevel1(truth)).map(([field, t]) => ({ field, ok: false, pred: undefined, truth: t })),
@@ -146,6 +149,7 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
   log('');
   log(`Level 1: ${run.level1Pct}%   History: ${run.historyPct}%   (${run.prompt}, ${model})${errored.length ? `   ${errored.length} of ${bills.length} bills errored` : ''}`);
 
+  if (opts.noWrite) return { run, runFile: '' };
   mkdirSync(opts.runsDir, { recursive: true });
   const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '_');
   const runFile = join(opts.runsDir, `${run.date.replace(/:/g, '-')}-${safe(run.prompt)}-${safe(model)}.json`);

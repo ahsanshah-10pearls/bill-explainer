@@ -17,10 +17,15 @@
     "generate": "npm -w @bill/cli run generate --",
     "eval": "npm -w @bill/cli run eval --",
     "check-submission": "npm -w @bill/cli run check-submission --",
-    "dev:web": "npm -w @bill/web run dev"
+    "dev:web": "npm -w @bill/web run dev",
+    "prepare": "simple-git-hooks"
   },
   "devDependencies": {
+    "simple-git-hooks": "2.14.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "sh scripts/hooks/pre-commit.sh"
   }
 }
