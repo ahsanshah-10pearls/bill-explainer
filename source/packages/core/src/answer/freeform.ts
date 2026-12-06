@@ -5,7 +5,7 @@ import { getPrompt } from '../prompts/index.js';
 import { ANSWER_FALLBACK, billContext, type AnswerDeps } from './common.js';
 import { calculate } from './calculate.js';
 import { guardAnswer } from './guard.js';
-import { numbersIn, ungroundedNumbers } from './grounding.js';
+import { groundingIssues, labelEstimate, numbersIn } from './grounding.js';
 import { routeQuestion } from './router.js';
 
 export const MAX_TOOL_ROUNDS = 4;
@@ -63,22 +63,28 @@ export async function answerFreeform(
       if (!res.text.trim()) return ANSWER_FALLBACK;
       const answer = guardAnswer(res.text.trim());
       const extra = [...numbersIn(question), ...history.flatMap((h) => numbersIn(`${h.q} ${h.a}`)), ...numbersIn(JSON.stringify(turns.filter((t) => t.role === 'tool')))];
-      const bad = ungroundedNumbers(answer, b, facts, extra);
-      if (!bad.length) return answer;
+      const extraMonths = [question, ...history.flatMap((h) => [h.q, h.a])];
+      const label = (a: string) => labelEstimate(a, routed ? facts[routed] : undefined);
+      const bad = groundingIssues(answer, b, facts, extra, extraMonths);
+      if (!bad) return label(answer);
+      const problems = [
+        bad.numbers.length ? `numbers that are not in the facts or bill: ${bad.numbers.join(', ')}` : '',
+        bad.months.length ? `months that are not in the bill, its history or the facts: ${bad.months.join(', ')}` : '',
+      ].filter(Boolean).join('; and ');
       try {
         const fix = await deps.llm.generate({
           system: prompt.text,
           promptVersion: prompt.version,
           ...(turns.length ? { tools: [CALCULATE_TOOL] } : {}),
           history: [...prior, { role: 'user', parts: userParts }, ...turns, { role: 'assistant', text: res.text }],
-          parts: [{ text: `Your answer contains numbers that are not in the facts or bill: ${bad.join(', ')}. Use only numbers present in the facts or bill; copy them exactly. Write the corrected answer in plain text.` }],
+          parts: [{ text: `Your answer contains ${problems}. Use only numbers present in the facts or bill; copy them exactly. Use only months that appear in the bill, its history or the facts, written with the month labels from the facts; never infer a year. Write the corrected answer in plain text.` }],
         });
         const g = fix.text.trim() ? guardAnswer(fix.text.trim()) : '';
-        if (g && !ungroundedNumbers(g, b, facts, extra).length) return g;
+        if (g && !groundingIssues(g, b, facts, extra, extraMonths)) return label(g);
       } catch {
         // keep the original answer
       }
-      return answer;
+      return label(answer);
     }
     turns.push({ role: 'assistant', text: res.text, toolCalls: calls });
     const results: ToolResult[] = calls.map((c) => ({ id: c.id, name: c.name, result: runTool(c.name, c.args) }));

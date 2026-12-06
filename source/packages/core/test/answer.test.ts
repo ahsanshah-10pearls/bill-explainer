@@ -40,7 +40,7 @@ const userText = (r: LlmRequest) => r.parts.map((p) => ('text' in p ? p.text : '
 describe('answer prompt', () => {
   it('has the spec §6.1 rules and the formatting rules', () => {
     const p = getPrompt('answer');
-    expect(p.version).toBe('answer.v1');
+    expect(p.version).toBe('answer.v2');
     expect(p.text).toContain("If the bill doesn't show a value you need, say so instead of guessing.");
     expect(p.text).toContain('Say a value is an estimate and explain how you calculated it.');
     expect(p.text).toContain('PKR 3,430.24');
@@ -55,12 +55,14 @@ describe('answerStandard', () => {
     const req = llm.calls[0]!;
     expect(req.json).toBe(true);
     expect(req.tools).toBeUndefined();
-    expect(req.promptVersion).toBe('answer.v1');
+    expect(req.promptVersion).toBe('answer.v2');
     const sent = JSON.parse(userText(req));
     expect(sent.facts).toEqual(JSON.parse(JSON.stringify(computeFacts(ke0008))));
     expect(sent.questions).toEqual(qs);
     expect(sent.bill.total_taxes).toBe(569.62);
-    expect(out).toEqual(allAnswers);
+    const facts = computeFacts(ke0008);
+    const estimate = (id: 'Q10' | 'Q11' | 'Q12') => `Answer for ${id}. (Estimate: ${facts[id].method}.)`;
+    expect(out).toEqual({ ...allAnswers, Q10: estimate('Q10'), Q11: estimate('Q11'), Q12: estimate('Q12') });
   });
 
   it('only sends the facts for the requested questions', async () => {
@@ -85,7 +87,7 @@ describe('answerStandard', () => {
     expect(llm.calls).toHaveLength(2);
     expect(userText(llm.calls[1]!)).toMatch(/not valid JSON/);
     expect(llm.calls[1]!.history?.[1]).toEqual({ role: 'assistant', text: 'Sure! Here you go: not json' });
-    expect(out.Q12).toBe('Answer for Q12.');
+    expect(out.Q12).toBe(`Answer for Q12. (Estimate: ${computeFacts(ke0008).Q12.method}.)`);
   });
 
   it('falls back for every question when the retry is not JSON either', async () => {
