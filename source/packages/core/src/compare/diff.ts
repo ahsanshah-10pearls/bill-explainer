@@ -1,4 +1,4 @@
-import type { Level1 } from '../schema/index.js';
+import { toLevel1, type Level1 } from '../schema/index.js';
 
 export interface FieldDiff { field: string; a: unknown; b: unknown; delta: number | null }
 export interface TypeDiff { type: string; a: number | null; b: number | null; delta: number | null }
@@ -9,6 +9,9 @@ const delta = (a: unknown, b: unknown): number | null =>
 
 /** Scalar Level 1 fields compared A to B. List fields (charges, taxes) use diffByType. */
 export function diffBills(a: Level1, b: Level1): FieldDiff[] {
+  // toLevel1 drops ExtendedBill extras (history, extras) if a full bill is passed in.
+  a = toLevel1(a as never);
+  b = toLevel1(b as never);
   return (Object.keys(a) as (keyof Level1)[])
     .filter((k) => k !== 'charges' && k !== 'taxes')
     .map((k) => ({ field: k, a: a[k], b: b[k], delta: delta(a[k], b[k]) }));

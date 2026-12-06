@@ -16,6 +16,12 @@ describe('diffBills', () => {
     expect(row('provider').a).toBe('KE');
     expect(rows.find((r) => r.field === 'charges')).toBeUndefined();
   });
+  it('only emits Level 1 fields, never history or extras', () => {
+    const fields = rows.map((r) => r.field);
+    expect(fields).not.toContain('history');
+    expect(fields).not.toContain('extras');
+    expect(fields).toHaveLength(16);
+  });
   it('null on either side gives null delta and rounds to 2dp', () => {
     const r = diffBills({ ...ke0008, arrears: null }, { ...ke0008, current_bill: 3430.24 + 0.1 + 0.2 });
     expect(r.find((x) => x.field === 'arrears')!.delta).toBeNull();

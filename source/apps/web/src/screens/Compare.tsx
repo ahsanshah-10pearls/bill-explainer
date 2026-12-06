@@ -14,8 +14,11 @@ export function classify(delta: number | null): string {
 const signed = (d: number | null) => (d == null ? '—' : `${d > 0 ? '+' : ''}${amount(d)}`);
 const show = (v: unknown) => (v == null ? '—' : typeof v === 'number' ? amount(v) : String(v));
 
-function DiffTable({ title, rows, testPrefix }: {
-  title: string; rows: { key: string; name: string; a: unknown; b: unknown; delta: number | null }[]; testPrefix: string;
+/** Only money and consumption deltas get red/green; readings and load are not good/bad. */
+const COLORED = new Set(['units_consumed', 'total_charges', 'total_taxes', 'current_bill', 'arrears', 'payable_within_due_date', 'payable_after_due_date']);
+
+function DiffTable({ title, rows, testPrefix, colorAll }: {
+  title: string; rows: { key: string; name: string; a: unknown; b: unknown; delta: number | null }[]; testPrefix: string; colorAll?: boolean;
 }) {
   return (
     <section>
@@ -29,7 +32,7 @@ function DiffTable({ title, rows, testPrefix }: {
                 <td className="p-2">{r.name}</td>
                 <td className="p-2 text-right tabular-nums">{show(r.a)}</td>
                 <td className="p-2 text-right tabular-nums">{show(r.b)}</td>
-                <td data-testid={`${testPrefix}-${r.key}`} className={`p-2 text-right tabular-nums ${classify(r.delta)}`}>{signed(r.delta)}</td>
+                <td data-testid={`${testPrefix}-${r.key}`} className={`p-2 text-right tabular-nums ${colorAll || COLORED.has(r.key) ? classify(r.delta) : ''}`}>{signed(r.delta)}</td>
               </tr>
             ))}
           </tbody>
@@ -63,8 +66,15 @@ export function Compare({ a, aImageUrl, onBack, llm = browserProvider, prep = br
     }
   };
   const sample = async (id: string) => {
-    const blob = await (await fetch(`/samples/${id}`)).blob();
-    await load(new File([blob], id, { type: blob.type || 'image/png' }));
+    setSt({ s: 'loading' });
+    try {
+      const res = await fetch(`/samples/${id}`);
+      if (!res.ok) throw new Error(`Could not load sample ${id}`);
+      const blob = await res.blob();
+      await load(new File([blob], id, { type: blob.type || 'image/png' }));
+    } catch (error) {
+      setSt({ s: 'error', error });
+    }
   };
 
   const b = st.s === 'done' ? st.b : null;
@@ -104,8 +114,8 @@ export function Compare({ a, aImageUrl, onBack, llm = browserProvider, prep = br
         <div className="mt-6 space-y-6">
           <p className="text-xs text-slate-500">Red means higher in Bill B, green means lower. A dash means not printed on that bill.</p>
           <DiffTable title="Bill fields" rows={fields} testPrefix="delta" />
-          <DiffTable title="Charges by type" rows={typeRows(diffByType(a.charges, b.charges))} testPrefix="charge" />
-          <DiffTable title="Taxes by type" rows={typeRows(diffByType(a.taxes, b.taxes))} testPrefix="tax" />
+          <DiffTable title="Charges by type" rows={typeRows(diffByType(a.charges, b.charges))} testPrefix="charge" colorAll />
+          <DiffTable title="Taxes by type" rows={typeRows(diffByType(a.taxes, b.taxes))} testPrefix="tax" colorAll />
         </div>
       )}
     </div>

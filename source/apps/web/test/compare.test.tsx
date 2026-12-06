@@ -23,6 +23,24 @@ describe('classify', () => {
 });
 
 describe('Compare', () => {
+  it('shows no history/extras rows and colors only money and units', async () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:b', revokeObjectURL: () => {} }));
+    const l: Provider = { name: 'f', model: 'f', async generate() { return { text: JSON.stringify({ ...ke0008, current_reading: 9000, sanctioned_load_kw: 5, current_bill: 4000 }), model: 'f' }; } };
+    const { container } = render(<Compare a={ke0008} aImageUrl="blob:a" llm={l} prep={prep} onBack={() => {}} />);
+    fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [new File(['x'], 'b.png', { type: 'image/png' })] } });
+    await screen.findByTestId('delta-units_consumed');
+    expect(screen.queryByTestId('delta-history')).toBeNull();
+    expect(container.textContent).not.toContain('[object Object]');
+    expect(screen.getByTestId('delta-current_reading').className).not.toContain('red');
+    expect(screen.getByTestId('delta-sanctioned_load_kw').className).not.toContain('red');
+    expect(screen.getByTestId('delta-current_bill').className).toContain('red');
+  });
+  it('shows an error when a sample fails to load', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    render(<Compare a={ke0008} aImageUrl="blob:a" llm={llm} prep={prep} onBack={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'KE sample 1' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+  });
   it('extracts bill B and shows deltas, charges and taxes', async () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:b', revokeObjectURL: () => {} }));
     const { container } = render(<Compare a={ke0008} aImageUrl="blob:a" llm={llm} prep={prep} onBack={() => {}} />);
