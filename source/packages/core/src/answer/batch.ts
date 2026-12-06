@@ -94,7 +94,7 @@ async function fixUngrounded(
 
   const lines = badIds.map((id) => {
     const g = bad[id]!;
-    return `${id}: ${[g.numbers.length ? `numbers ${g.numbers.join(', ')}` : '', g.months.length ? `months ${g.months.join(', ')}` : ''].filter(Boolean).join('; ')}`;
+    return `${id}: ${[g.numbers.length ? `numbers ${g.numbers.join(', ')}` : '', g.months.length ? `months ${g.months.join(', ')}` : '', g.code.length ? `internal field names ${g.code.join(', ')}` : ''].filter(Boolean).join('; ')}`;
   }).join('\n');
   const fixText = JSON.stringify({
     ...billContext(b), facts,
@@ -105,7 +105,7 @@ async function fixUngrounded(
   try {
     const fix = await deps.llm.generate({
       ...base,
-      parts: [{ text: `${fixText}\n\nThese answers contain numbers or months that are not in the bill or facts:\n${lines}\nUse only numbers present in the facts or bill; copy them exactly. Use only months that appear in the bill, its history or the facts, written with the month labels from the facts; never infer a year. Return one JSON object mapping each of these question_ids to its corrected answer string.` }],
+      parts: [{ text: `${fixText}\n\nThese answers contain numbers or months that are not in the bill or facts, or internal field names:\n${lines}\nNever mention internal field names; say what they mean in plain words. Use only numbers present in the facts or bill; copy them exactly. Use only months that appear in the bill, its history or the facts, written with the month labels from the facts; never infer a year. Return one JSON object mapping each of these question_ids to its corrected answer string.` }],
     });
     const p = parse(fix.text, badIds);
     if (p.ok) {

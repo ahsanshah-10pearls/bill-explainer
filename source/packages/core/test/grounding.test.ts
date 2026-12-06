@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerFreeform, answerStandard, computeFacts, ungroundedNumbers, type LlmRequest, type LlmResponse, type Provider } from '../src/index.js';
+import { answerFreeform, answerStandard, computeFacts, ungroundedNumbers, codeTokens, type LlmRequest, type LlmResponse, type Provider } from '../src/index.js';
 import { mk, row } from './fixtures/synthetic.js';
 
 const bill = mk({
@@ -100,5 +100,12 @@ describe('answerFreeform grounding', () => {
     const h = llm.calls[2]!.history!;
     expect(h.map((x) => x.role)).toEqual(['user', 'assistant', 'tool', 'assistant']);
     expect(llm.calls[2]!.tools?.map((t) => t.name)).toEqual(['calculate']);
+  });
+});
+
+describe('codeTokens', () => {
+  it('flags internal field names but not ordinary text', () => {
+    expect(codeTokens('as indicated by extras.net_metering and current_bill')).toEqual(['extras.net_metering', 'current_bill']);
+    expect(codeTokens('Rs. 1,234 paid, i.e. on time; e.g. tariff A-1a(01), 3.5 kWh. Next.')).toEqual([]);
   });
 });

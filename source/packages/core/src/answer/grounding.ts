@@ -84,7 +84,12 @@ export function ungroundedMonths(answer: string, b: ExtendedBill, facts: Partial
   return bad;
 }
 
-export interface GroundingIssues { numbers: number[]; months: string[] }
+export interface GroundingIssues { numbers: number[]; months: string[]; code: string[] }
+
+/** Internal field names (snake_case or dotted, e.g. extras.net_metering) that must never reach a reader. */
+export function codeTokens(answer: string): string[] {
+  return [...new Set(answer.match(/\b[a-z][a-z0-9]*(?:[._][a-z0-9]+)+\b/g)?.filter((t) => /[a-z]{2,}[._][a-z]/.test(t) && !/^\d|\.(com|pk|org)$/.test(t)) ?? [])];
+}
 
 /** Ungrounded numbers and months in an answer, or null when it is grounded. */
 export function groundingIssues(
@@ -93,7 +98,8 @@ export function groundingIssues(
 ): GroundingIssues | null {
   const numbers = ungroundedNumbers(answer, b, facts, extraNumbers);
   const months = ungroundedMonths(answer, b, facts, extraMonths);
-  return numbers.length || months.length ? { numbers, months } : null;
+  const code = codeTokens(answer);
+  return numbers.length || months.length || code.length ? { numbers, months, code } : null;
 }
 
 /** Appends " (Estimate: <method>.)" when the fact is a non-empty estimate and the answer never says "estimate". */

@@ -70,6 +70,7 @@ export async function answerFreeform(
       const problems = [
         bad.numbers.length ? `numbers that are not in the facts or bill: ${bad.numbers.join(', ')}` : '',
         bad.months.length ? `months that are not in the bill, its history or the facts: ${bad.months.join(', ')}` : '',
+        bad.code.length ? `internal field names (say what they mean in plain words instead): ${bad.code.join(', ')}` : '',
       ].filter(Boolean).join('; and ');
       try {
         const fix = await deps.llm.generate({
