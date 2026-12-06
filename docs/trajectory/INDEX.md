@@ -1,10 +1,10 @@
 # Trajectory index
 
-Exported Claude Code sessions (redacted). Main sessions: 2. Subagent sessions: 53.
+Exported Claude Code sessions (redacted). Main sessions: 2. Subagent sessions: 57.
 
 | Kind | File | Date | Title / first prompt | Outcome (last assistant line) |
 |---|---|---|---|---|
-| main | [001](001-2026-12-05-review-the-challenge-spec-and-data-and-l.md) | 2026-12-05 | review the challenge spec and data, and lets plan to build the application we can decide if we want  | The export review found that your Mac username still appears in some exported tool output, and that the truncation test didn't really test truncation. Both are … [truncated 120 chars] |
+| main | [001](001-2026-12-05-review-the-challenge-spec-and-data-and-l.md) | 2026-12-05 | review the challenge spec and data, and lets plan to build the application we can decide if we want  | The video plays: 98 seconds at 1280×800, under the 3-minute limit. Cleaning up the temporary demo files and committing the video. |
 | main | [002](002-2026-12-05-can-we-design-engineering-workflow-and-s.md) | 2026-12-05 | can we design engineering workflow and skills etc? | **My question:** when you picture this workflow, what is it mainly for? Is it mostly about shipping a correct solution by Sunday, about showing the judges a dis… [truncated 176 chars] |
 | subagent | [001](subagents/001-2026-12-05-builder-check-on-design-doc-ad8c3b.md) | 2026-12-05 | Builder check on design doc |  |
 | subagent | [002](subagents/002-2026-12-05-implement-task-1-workspace-scaffold-aca4b7.md) | 2026-12-05 | Implement Task 1: workspace scaffold | Still installing. Wait more. |
@@ -59,3 +59,7 @@ Exported Claude Code sessions (redacted). Main sessions: 2. Subagent sessions: 5
 | subagent | [051](subagents/051-2026-12-06-re-review-task-18-fix-round-2-a5a4fd.md) | 2026-12-06 | Re-review Task 18 fix round 2 | The export chain looks right. Next I'll check the full `extract.ts` for any other catch that could still swallow a miss, plus the `eval.ts` outer catch and the … [truncated 14 chars] |
 | subagent | [052](subagents/052-2026-12-06-implement-task-19-export-trajectory-a344a9.md) | 2026-12-06 | Implement Task 19: export trajectory |  |
 | subagent | [053](subagents/053-2026-12-06-review-task-19-spec-quality-a49140.md) | 2026-12-06 | Review Task 19 (spec + quality) |  |
+| subagent | [054](subagents/054-2026-12-06-re-review-task-19-fix-round-1-a7db88.md) | 2026-12-06 | Re-review Task 19 fix round 1 |  |
+| subagent | [055](subagents/055-2026-12-06-final-whole-branch-review-a65ee6.md) | 2026-12-06 | Final whole-branch review | Now the ledger and run tests. |
+| subagent | [056](subagents/056-2026-12-06-final-review-fix-wave-a7717d.md) | 2026-12-06 | Final-review fix wave | You've hit your 5-hour limit · resets 5:50pm (Asia/Karachi) · out of usage credits |
+| subagent | [057](subagents/057-2026-12-06-re-review-fix-wave-diff-a62bc6.md) | 2026-12-06 | Re-review fix-wave diff |  |
