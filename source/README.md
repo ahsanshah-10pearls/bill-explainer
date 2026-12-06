@@ -124,6 +124,16 @@ The tuning history is in `eval/HISTORY.md`:
 - **One codebase.** TypeScript throughout: `packages/core` (browser-safe), `apps/cli` and `apps/web`. The web app talks to models only through a small `/api/llm` proxy that holds the keys.
 - **Eval first.** The 5 training bills were labelled by Claude and verified field by field by a human (`eval/ground-truth/VERIFIED.md`, including the rulings for ambiguous layouts). Every prompt change is scored against these labels.
 
+## Demo
+
+`demo/demo.mp4` (98 s, no audio) shows:
+- starting the app;
+- uploading a test bill (KESC_0003) and its extracted details;
+- three questions answered;
+- `npm run generate` writing both CSVs, then `npm run check-submission`.
+
+It was assembled from headless-Chrome screenshots of the running app. The terminal scenes replay the real command output.
+
 ## Deployment (Vercel, free tier)
 
 The web app is a static Vite build plus one serverless function, `apps/web/api/llm.js` (prebuilt from `apps/web/server/`; regenerate with `npm -w @bill/web run bundle:api`). Visitors never need a key: the function holds it.
