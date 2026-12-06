@@ -33,6 +33,20 @@ export function currentUnits(b: ExtendedBill): number | null {
   return unitsFor(b, b.bill_month) ?? b.units_consumed;
 }
 
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Human label for a 'YYYY-MM' month, e.g. '2026-07' -> 'July 2026'. Returns null for anything else. */
+export function monthLabel(month: string): string;
+export function monthLabel(month: string | null | undefined): string | null;
+export function monthLabel(month: string | null | undefined): string | null {
+  const m = typeof month === 'string' ? /^(\d{4})-(\d{2})$/.exec(month) : null;
+  if (!m) return null;
+  const i = Number(m[2]) - 1;
+  return i >= 0 && i < 12 ? `${MONTH_NAMES[i]} ${m[1]}` : null;
+}
+
+export const monthLabels = (months: string[]): string[] => months.map((m) => monthLabel(m) ?? m);
+
 export const monthsRange = (end: string, count: number): string[] =>
   Array.from({ length: count }, (_, i) => addMonths(end, i - count + 1));
 

@@ -1,5 +1,5 @@
 import type { ExtendedBill } from '../schema/index.js';
-import { emptyFact, fact, hasNegativeUnits, historyMissing, NET_EXPORT_CAVEAT, NO_HISTORY, round2, unitsSeries, windowLast12 } from './history.js';
+import { emptyFact, fact, hasNegativeUnits, historyMissing, monthLabels, NET_EXPORT_CAVEAT, NO_HISTORY, round2, unitsSeries, windowLast12 } from './history.js';
 
 const method = 'summer (Jun-Aug) vs winter (Dec-Feb) printed units in the 12 months ending at the bill month';
 
@@ -29,6 +29,6 @@ export function q07(b: ExtendedBill) {
   return fact(method, {
     summerTotal: summer.total, winterTotal: winter.total, diffTotal: summer.total - winter.total,
     summerAvg: round2(sAvg), winterAvg: round2(wAvg), diffAvg: round2(sAvg - wAvg),
-    summerMonths, winterMonths, summerMonthsUsed: summer.n, winterMonthsUsed: winter.n,
+    summerMonths, winterMonths, summerMonthLabels: monthLabels(summerMonths), winterMonthLabels: monthLabels(winterMonths), summerMonthsUsed: summer.n, winterMonthsUsed: winter.n,
   }, caveats);
 }

@@ -18,8 +18,8 @@ describe('KE_0008 facts', () => {
     expect(ev).toMatch(/no export units/i);
   });
   it('Q2', () => {
-    expect(f.Q2.values.prev12).toEqual({ month: '2025-07', units: 239 });
-    expect(f.Q2.values.incl12).toEqual({ month: '2025-07', units: 239 });
+    expect(f.Q2.values.prev12).toEqual({ month: '2025-07', monthLabel: 'July 2025', units: 239 });
+    expect(f.Q2.values.incl12).toEqual({ month: '2025-07', monthLabel: 'July 2025', units: 239 });
   });
   it('Q3', () => {
     expect(f.Q3.values).toMatchObject({ amount: 125.27, month: '2026-02' });

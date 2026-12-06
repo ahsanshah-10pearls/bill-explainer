@@ -14,7 +14,7 @@ describe('Q10 robustness', () => {
     const q = computeFacts(b).Q10;
     expect(q.method).toMatch(/last 3/i);
     expect(q.values.expected).toBe(round(avg(426, 426, 417)));
-    expect(q.caveats.join(' ')).toMatch(/year-over-year ratio unstable.*Sep 2025.*30 units/);
+    expect(q.caveats.join(' ')).toMatch(/year-over-year ratio unstable.*September 2025.*30 units/);
   });
   it('matches the spec example: average of 327, 426, 417 = 390', () => {
     const b = mk({

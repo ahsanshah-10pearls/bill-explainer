@@ -28,7 +28,7 @@ describe('synthetic facts', () => {
   });
   it('Q8 IESCO unpaid and credit bills', () => {
     const b = mk({
-      bill_month: '2026-07',
+      bill_month: '2026-08',
       history: [
         row('2026-05', { bill_amount: 400, payment_amount: 400 }),
         row('2026-06', { bill_amount: -50, payment_amount: 0 }),
