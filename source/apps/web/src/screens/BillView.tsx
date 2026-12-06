@@ -8,14 +8,18 @@ import { Warnings } from '../components/Warnings';
 import { HistoryChart } from '../components/HistoryChart';
 import { LineItemExplain } from '../components/LineItemExplain';
 import { Ask } from './Ask';
+import { Compare } from './Compare';
 
 export function BillView({ bill, warnings, imageUrl, onReset }: {
   bill: ExtendedBill; warnings: string[]; imageUrl: string; onReset: () => void;
 }) {
   const [zoom, setZoom] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  if (comparing) return <Compare a={bill} aImageUrl={imageUrl} onBack={() => setComparing(false)} />;
   return (
     <div className="mx-auto max-w-5xl p-4">
       <button type="button" onClick={onReset} className="mb-4 text-sm font-medium text-emerald-700 underline">Decode another bill</button>
+      <button type="button" onClick={() => setComparing(true)} className="mb-4 ml-4 text-sm font-medium text-emerald-700 underline">Compare with another bill</button>
       <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
         <div className={zoom ? 'max-h-[80vh] overflow-auto rounded-xl border' : ''}>
           <img

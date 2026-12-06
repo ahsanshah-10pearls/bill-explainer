@@ -11,3 +11,4 @@ export * from './facts/index.js';
 export * from './answer/index.js';
 export * from './generate/index.js';
 export * from './explain/lineItems.js';
+export * from './compare/diff.js';
