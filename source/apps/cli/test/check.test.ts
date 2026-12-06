@@ -56,7 +56,10 @@ describe('csv file io', () => {
 });
 
 describe('.env check via git tracking', () => {
-  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, stdio: 'pipe' });
+  // Strip inherited GIT_* vars: under a git hook, GIT_INDEX_FILE points at the real repo's index,
+  // and `git add` in the temp repo would write into it.
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, stdio: 'pipe', env: cleanEnv });
   async function repo() {
     const dir = await mkdtemp(join(tmpdir(), 'bill-git-'));
     await cp(join(fx, 'good'), dir, { recursive: true });
