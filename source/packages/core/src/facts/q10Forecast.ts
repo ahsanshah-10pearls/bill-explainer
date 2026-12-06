@@ -13,8 +13,9 @@ export function q10(b: ExtendedBill) {
   const cur = currentUnits(b);
   const lastYearSame = unitsFor(b, addMonths(next, -12));
   const lastYearCur = unitsFor(b, addMonths(b.bill_month, -12));
+  const canYoY = cur !== null && cur > 0 && lastYearSame !== null && lastYearSame > 0 && lastYearCur !== null && lastYearCur > 0;
   let unstable: string | null = null;
-  if (cur !== null && cur > 0 && lastYearSame !== null && lastYearSame > 0 && lastYearCur !== null && lastYearCur > 0) {
+  if (canYoY) {
     const ratio = cur / lastYearCur;
     const small = lastYearCur < MIN_BASE ? lastYearCur : lastYearSame < MIN_BASE ? lastYearSame : null;
     if (ratio < MIN_RATIO || ratio > MAX_RATIO || small !== null) {
@@ -24,7 +25,7 @@ export function q10(b: ExtendedBill) {
         : `year-over-year ratio unstable (${round2(ratio)}× is outside ${MIN_RATIO}–${MAX_RATIO}), so used the average of the last 3 months`;
     }
   }
-  if (unstable === null && cur !== null && cur > 0 && lastYearSame !== null && lastYearSame > 0 && lastYearCur !== null && lastYearCur > 0) {
+  if (canYoY && unstable === null) {
     const expected = (lastYearSame * cur) / lastYearCur;
     return fact('same month last year × YoY ratio (current units / same month last year units)', {
       month: next, expected: round2(expected), approx: Math.round(expected), sameMonthLastYear: lastYearSame, yoyRatio: round2(cur / lastYearCur),

@@ -77,4 +77,27 @@ describe('answerFreeform grounding', () => {
     expect(out).toBe('Surcharge is PKR 1,973.');
     expect(llm.calls).toHaveLength(2);
   });
+  it('keeps bill context and the question in the fix call history', async () => {
+    const llm = fakeLlm([{ text: 'Surcharge is PKR 197.' }, { text: 'Surcharge is PKR 1,973.' }]);
+    await answerFreeform(bill, 'what is the surcharge?', [], { llm });
+    const fix = llm.calls[1]!;
+    expect(fix.tools).toBeUndefined();
+    const h = fix.history!;
+    expect(h[0]!.role).toBe('user');
+    const t = JSON.stringify(h[0]);
+    expect(t).toContain('what is the surcharge?');
+    expect(t).toContain('1973');
+    expect(h[h.length - 1]).toEqual({ role: 'assistant', text: 'Surcharge is PKR 197.' });
+  });
+  it('with tool turns the history alternates correctly before the correction', async () => {
+    const llm = fakeLlm([
+      { text: '', toolCalls: [{ id: 'c1', name: 'calculate', args: { expression: '1+1' } }] },
+      { text: 'Surcharge is PKR 197.' },
+      { text: 'Surcharge is PKR 1,973.' },
+    ]);
+    const out = await answerFreeform(bill, 'what is the surcharge?', [], { llm });
+    expect(out).toBe('Surcharge is PKR 1,973.');
+    const h = llm.calls[2]!.history!;
+    expect(h.map((x) => x.role)).toEqual(['user', 'assistant', 'tool', 'assistant']);
+  });
 });

@@ -67,8 +67,9 @@ export async function answerFreeform(
       if (!bad.length) return answer;
       try {
         const fix = await deps.llm.generate({
-          ...req(true),
-          history: [...(req(true).history ?? []), { role: 'user', parts: [{ text: 'Answer the question now in plain text, without tools.' }] }, { role: 'assistant', text: res.text }],
+          system: prompt.text,
+          promptVersion: prompt.version,
+          history: [...prior, { role: 'user', parts: userParts }, ...turns, { role: 'assistant', text: res.text }],
           parts: [{ text: `Your answer contains numbers that are not in the facts or bill: ${bad.join(', ')}. Use only numbers present in the facts or bill; copy them exactly. Write the corrected answer in plain text.` }],
         });
         const g = fix.text.trim() ? guardAnswer(fix.text.trim()) : '';
