@@ -1,18 +1,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { LlmResponse, Provider } from '@bill/core';
+import { CacheMissError, type LlmResponse, type Provider } from '@bill/core';
 
-export class CacheMissError extends Error {
-  constructor(detail: string) {
-    super(`cache miss (replay mode): ${detail}; no network calls are made. Re-run 'npm run eval -- --snapshot' to refresh eval/cache`);
-  }
-}
+export { CacheMissError };
 
 export interface Manifest { model: string; prompt: string }
 export interface ReplayContext { billId: string; promptVersion: string; imageSha256: string }
 /** One file per bill and prompt. Independent of prepared image bytes, so it replays identically on any platform. */
 export interface SnapshotEntry { billId: string; promptVersion: string; model: string; imageSha256: string; responses: LlmResponse[] }
-export type ProviderFor = (ctx: ReplayContext) => Provider;
+/** `assertConsumed` (replay only) throws if recorded responses were left unused, i.e. the snapshot is stale. */
+export type BillProvider = Provider & { assertConsumed?(): void };
+export type ProviderFor = (ctx: ReplayContext) => BillProvider;
 
 const entryPath = (dir: string, c: { billId: string; promptVersion: string }) => join(dir, `${c.billId}.${c.promptVersion}.json`);
 
@@ -38,6 +36,9 @@ export function replayProviderFor(dir: string): ProviderFor {
     return {
       name: 'replay',
       model: entry?.model ?? model,
+      assertConsumed() {
+        if (entry && n < entry.responses.length) throw new CacheMissError(`${ctx.billId} / ${ctx.promptVersion} snapshot has ${entry.responses.length - n} unused response(s); it is stale`);
+      },
       async generate() {
         if (!entry) throw new CacheMissError(`no snapshot for ${ctx.billId} / ${ctx.promptVersion}`);
         if (entry.imageSha256 !== ctx.imageSha256) throw new CacheMissError(`image hash mismatch for ${ctx.billId}`);

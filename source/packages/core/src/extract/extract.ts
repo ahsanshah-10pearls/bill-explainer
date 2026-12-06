@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ExtendedBillSchema, Level1Schema, type ExtendedBill } from '../schema/index.js';
 import { normalizeRawBill, providerFromBillId } from '../normalize/index.js';
-import { SchemaInvalidError } from '../llm/errors.js';
+import { CacheMissError, SchemaInvalidError } from '../llm/errors.js';
 import type { LlmRequest, Part, Provider } from '../llm/types.js';
 import type { ImagePrep } from '../image/index.js';
 import { getPrompt } from '../prompts/index.js';
@@ -144,7 +144,8 @@ async function reread(
   let text: string;
   try {
     text = (await llm.generate({ ...base, parts: [{ text: ask }, image] })).text;
-  } catch {
+  } catch (e) {
+    if (e instanceof CacheMissError) throw e;
     return undefined;
   }
   let raw: unknown;

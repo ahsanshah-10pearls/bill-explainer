@@ -36,3 +36,10 @@ export class UnreadableImageError extends Error {
     this.name = 'UnreadableImageError';
   }
 }
+/** Replay mode: the requested response is not in the snapshot. Must never be swallowed by callers. */
+export class CacheMissError extends Error {
+  constructor(detail: string) {
+    super(`cache miss (replay mode): ${detail}; no network calls are made. Re-run 'npm run eval -- --snapshot' to refresh eval/cache`);
+    this.name = 'CacheMissError';
+  }
+}

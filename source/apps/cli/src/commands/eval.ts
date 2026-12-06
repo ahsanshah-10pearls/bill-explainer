@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { extname, join } from 'node:path';
-import { CacheMissError, type ProviderFor } from './../llm/replay.js';
+import { CacheMissError, type ProviderFor } from '../llm/replay.js';
 import {
   ExtendedBillSchema, extractBill, getPrompt, scoreHistory, scoreLevel1, toLevel1,
   type ExtendedBill, type FieldResult, type ImagePrep, type Provider,
@@ -85,6 +85,7 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
         { bytes, mime: MIMES[extname(imgPath).toLowerCase()] ?? 'image/jpeg', billId: id },
         { llm: llmForBill, prep: deps.prep, ...(opts.prompt ? { promptVersion: opts.prompt } : {}) },
       );
+      (llmForBill as { assertConsumed?(): void }).assertConsumed?.();
       promptUsed = r.promptVersion;
       bills.push({
         billId: id,

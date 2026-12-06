@@ -52,6 +52,27 @@ describe('eval --replay', () => {
     }
   });
 
+  const bad = { ...truth, previous_reading: 10, current_reading: 20, units_consumed: 99 }; // fails the readings check -> re-read call
+
+  it('a miss on the re-read (second) call propagates instead of being swallowed', async () => {
+    const f = fixture();
+    f.entry({ responses: [{ text: JSON.stringify(bad), model: 'm' }] });
+    await expect(runEval(f.opts, { llm: f.llm, llmFor: replayProviderFor(f.cache), prep: idPrep, log: () => {}, warn: () => {} })).rejects.toBeInstanceOf(CacheMissError);
+  });
+
+  it('replays both calls when the snapshot holds the re-read', async () => {
+    const f = fixture();
+    f.entry({ responses: [{ text: JSON.stringify(bad), model: 'm' }, { text: JSON.stringify({ units_consumed: 10 }), model: 'm' }] });
+    const { run } = await runEval(f.opts, { llm: f.llm, llmFor: replayProviderFor(f.cache), prep: idPrep, log: () => {}, warn: () => {} });
+    expect(run.bills[0]!.error).toBeUndefined();
+  });
+
+  it('fails when recorded responses are left unused (stale snapshot)', async () => {
+    const f = fixture();
+    f.entry({ responses: [{ text: JSON.stringify(truth), model: 'm' }, { text: '{}', model: 'm' }] });
+    await expect(runEval(f.opts, { llm: f.llm, llmFor: replayProviderFor(f.cache), prep: idPrep, log: () => {}, warn: () => {} })).rejects.toThrow(/stale/);
+  });
+
   it('CLI exits non-zero with "cache miss" and writes nothing', () => {
     const dir = mkdtempSync(join(tmpdir(), 'replay-'));
     const cwd = resolve(import.meta.dirname, '..');
