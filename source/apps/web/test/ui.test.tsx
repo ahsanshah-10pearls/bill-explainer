@@ -55,3 +55,37 @@ describe('ErrorBanner', () => {
     vi.useRealTimers();
   });
 });
+
+describe('browserPrep memory bounds', () => {
+  const png = (w: number, h: number) => {
+    const b = new Uint8Array(32);
+    b.set([0x89, 0x50, 0x4e, 0x47]);
+    new DataView(b.buffer).setUint32(16, w);
+    new DataView(b.buffer).setUint32(20, h);
+    return b;
+  };
+  it('decodes large images straight to the target size', async () => {
+    const cib = vi.fn(async (..._a: unknown[]) => { throw new Error('stop'); });
+    vi.stubGlobal('createImageBitmap', cib);
+    await browserPrep.prepare(png(8000, 6000), 'image/png').catch(() => {});
+    expect(cib.mock.calls[0]![1]).toEqual({ resizeWidth: 2000, resizeHeight: 1500, resizeQuality: 'high' });
+  });
+  it('does not resize images within limits', async () => {
+    const cib = vi.fn(async (..._a: unknown[]) => { throw new Error('stop'); });
+    vi.stubGlobal('createImageBitmap', cib);
+    await browserPrep.prepare(png(1200, 900), 'image/png').catch(() => {});
+    expect(cib.mock.calls[0]).toHaveLength(1);
+  });
+  it('maps canvas and toBlob failures to UnreadableImageError', async () => {
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 100, height: 100, close })));
+    const ctx = { fillRect: vi.fn(), drawImage: vi.fn(), fillStyle: '' };
+    const spy = vi.spyOn(document, 'createElement');
+    spy.mockReturnValueOnce({ getContext: () => ctx, toBlob: (cb: (b: Blob | null) => void) => cb(null) } as never);
+    await expect(browserPrep.prepare(new Uint8Array([1]), 'image/png')).rejects.toThrow(/couldn't read this image/i);
+    spy.mockReturnValueOnce({ getContext: () => null } as never);
+    await expect(browserPrep.prepare(new Uint8Array([1]), 'image/png')).rejects.toThrow(/couldn't read this image/i);
+    expect(close).toHaveBeenCalledTimes(2);
+    spy.mockRestore();
+  });
+});
