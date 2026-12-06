@@ -5,3 +5,4 @@ dist
 .cache
 logs
 .superpowers/
+apps/web/api/llm.js

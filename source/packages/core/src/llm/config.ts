@@ -58,3 +58,28 @@ export function buildAnswerProvidersFromEnv(env: Record<string, string | undefin
   if (specs.length === 0) return buildProvidersFromEnv(env, transport);
   return createChain(specs.map((s) => buildProvider(s, env, transport)));
 }
+
+type Env = Record<string, string | undefined>;
+
+/** Web proxy: shorter per-request timeout (WEB_LLM_TIMEOUT_MS, default 45 s) so a hung model falls back quickly. */
+export function webTimeoutEnv(env: Env): Env {
+  const n = Number(env.WEB_LLM_TIMEOUT_MS);
+  return { ...env, LLM_TIMEOUT_MS: String(Number.isFinite(n) && n > 0 ? n : 45_000) };
+}
+
+/**
+ * Web proxy extraction chain: WEB_EXTRACT_MODEL_PROVIDER / _MODEL_NAME / _FALLBACK_CHAIN replace the normal
+ * extraction chain when set; otherwise the normal chain is used. Also applies the web timeout.
+ */
+export function webExtractEnv(env: Env): Env {
+  const out = webTimeoutEnv(env);
+  const hasPrimary = !!(env.WEB_EXTRACT_MODEL_PROVIDER && env.WEB_EXTRACT_MODEL_NAME);
+  const hasChain = !!env.WEB_EXTRACT_FALLBACK_CHAIN;
+  if (!hasPrimary && !hasChain) return out;
+  return {
+    ...out,
+    MODEL_PROVIDER: hasPrimary ? env.WEB_EXTRACT_MODEL_PROVIDER : undefined,
+    MODEL_NAME: hasPrimary ? env.WEB_EXTRACT_MODEL_NAME : undefined,
+    FALLBACK_CHAIN: env.WEB_EXTRACT_FALLBACK_CHAIN,
+  };
+}

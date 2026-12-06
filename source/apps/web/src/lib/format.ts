@@ -6,4 +6,5 @@ export function rs(n: number | null | undefined): string {
 export function amount(n: number | null | undefined): string {
   return n == null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-export const label = (s: string): string => s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const ACRONYMS: Record<string, string> = { fpa: 'FPA', gst: 'GST' };
+export const label = (s: string): string => ACRONYMS[s] ?? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());

@@ -2,6 +2,7 @@ import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
 
 // The proxy is loaded through Vite's own module graph (core is TS source with .js specifiers).
@@ -44,7 +45,34 @@ function llmProxy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), llmProxy()],
+  plugins: [
+    react(), tailwindcss(), llmProxy(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icon-192.png', 'icon-512.png'],
+      manifest: {
+        name: 'Bill Decoder',
+        short_name: 'Bill Decoder',
+        description: 'Understand your electricity bill in plain language.',
+        theme_color: '#047857',
+        background_color: '#f8fafc',
+        display: 'standalone',
+        start_url: '/',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
+      },
+      workbox: {
+        // Offline app shell only; the LLM proxy is never cached or served from a fallback.
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globIgnores: ['samples/**'],
+        runtimeCaching: [],
+      },
+    }),
+  ],
   // Core imports the Node builds of the csv libraries (they need Buffer); the browser builds are self-contained.
   resolve: {
     alias: [

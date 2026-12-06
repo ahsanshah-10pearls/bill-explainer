@@ -31,6 +31,7 @@ export const browserProvider: Provider = {
     const msg = err.message ?? 'Request failed';
     switch (err.error) {
       case 'MissingApiKey': throw new MissingApiKeyError('server');
+      case 'RateLimited':
       case 'RateLimitedError': throw new RateLimitedError(err.retryAfterMs ?? 30_000, msg);
       case 'RequestTimeoutError': throw new RequestTimeoutError(msg);
       default: throw new ModelError(msg, false, res.status);
