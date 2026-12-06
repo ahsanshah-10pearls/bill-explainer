@@ -69,6 +69,7 @@ export async function answerFreeform(
         const fix = await deps.llm.generate({
           system: prompt.text,
           promptVersion: prompt.version,
+          ...(turns.length ? { tools: [CALCULATE_TOOL] } : {}),
           history: [...prior, { role: 'user', parts: userParts }, ...turns, { role: 'assistant', text: res.text }],
           parts: [{ text: `Your answer contains numbers that are not in the facts or bill: ${bad.join(', ')}. Use only numbers present in the facts or bill; copy them exactly. Write the corrected answer in plain text.` }],
         });

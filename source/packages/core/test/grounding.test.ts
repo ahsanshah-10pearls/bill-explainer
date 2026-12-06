@@ -99,5 +99,6 @@ describe('answerFreeform grounding', () => {
     expect(out).toBe('Surcharge is PKR 1,973.');
     const h = llm.calls[2]!.history!;
     expect(h.map((x) => x.role)).toEqual(['user', 'assistant', 'tool', 'assistant']);
+    expect(llm.calls[2]!.tools?.map((t) => t.name)).toEqual(['calculate']);
   });
 });
