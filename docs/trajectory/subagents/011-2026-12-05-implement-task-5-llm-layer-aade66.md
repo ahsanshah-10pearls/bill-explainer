@@ -32,33 +32,33 @@ TDD (RED then GREEN) for steps 2-5, then step 6 live smoke, run `cd source && np
 ## Report
 Full report to ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-5-report.md (implemented, tests+results, TDD RED/GREEN evidence, live ping output, files, self-review, concerns). Reply ONLY (<15 lines): Status, commits, one-line test summary, concerns, report path.
 
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-5-br… [truncated 6 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-5-brief.md
   - result: 1 ### Task 5: LLM layer (providers, fallback, cache, log) 2 3 **Files:** 4 - Create: `source/packages/core/src/llm/{types.ts,errors.ts,gemini.ts,openaiCompat.ts,chain.ts,cache.ts,log.ts}` 5 - Create: `docs/research/free-models.md` 6 - Test: `source/packages/core/test/llm.test.ts` 7 8 **Interfaces:** 9 - Produces: 10 - `type Part = { text: string } | { image: Uint8Array; mime: string }` 11 - `type LlmRequest = { system: string; parts: Part[]; json?: boolean; tools?: ToolDef[]; promptVersion: stri… [truncated 2599 chars]
 - tool `Read`: ~/dev/10pearls/challenges/bill-explainer/docs/research/free-models.md
   - result: 1 # Free vision models: research notes (2026-12-05) 2 3 Rule: free tiers only. No card and no payment, ever. 4 5 ## Google AI Studio (Gemini API) 6 7 Sources: aistudio.google.com/docs/models, /docs/pricing, /docs/rate-limits, checked live on 2026-12-05. 8 9 | Model ID | Free tier? | Notes | 10 |---|---|---| 11 | `gemini-4-hydrogen` | Yes ("Free of charge" input and output) | Newest generation; text, image, PDF input. **Primary.** | 12 | `gemini-3.8-flash` | Yes | Previous-generation Flash. **Fir… [truncated 2638 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && cat package.json packages/core/packag… [truncated 202 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && cat package.json packages/core/package.json apps/cli/package.json … [truncated 173 chars]
   - result: { "name": "bill-decoder", "private": true, "version": "0.1.0", "type": "module", "workspaces": [ "packages/*", "apps/*" ], "engines": { "node": ">=22" }, "scripts": { "test": "vitest run", "typecheck": "npm run typecheck --workspaces --if-present", "generate": "echo 'generate: not implemented yet' && exit 1", "eval": "echo 'eval: not implemented yet' && exit 1", "check-submission": "npm -w @bill/cli run check-submission --" }, "devDependencies": { "typescript": "7.0.2", "vitest": "5.1.2" } } { "… [truncated 1259 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && cat apps/cli/src/index.ts | head -30;… [truncated 144 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && cat apps/cli/src/index.ts | head -30; cat apps/cli/tsconfig.json p… [truncated 115 chars]
   - result: #!/usr/bin/env tsx import { parseArgs } from 'node:util'; import { resolve } from 'node:path'; import { checkSubmission } from './submission/check.js'; async function main(argv: string[]): Promise<number> { const [cmd, ...rest] = argv; if (cmd === 'check-submission') { const { values } = parseArgs({ args: rest, options: { root: { type: 'string' }, templates: { type: 'string' } } }); const base = process.env.INIT_CWD ?? process.cwd(); const root = resolve(base, values.root ?? '..'); const templat… [truncated 2919 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core && mkdir -p src/llm && cat… [truncated 9190 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core && mkdir -p src/llm && cat > test/llm.test.ts <<'EOF' i… [truncated 9213 chars]
   - result: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯ Test Files 1 failed (1) Tests 15 failed (15) Start at 23:06:57 Duration 185ms (import 53%, transform 37%, tests 8%, worker 2%)
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src/llm && cat > types.ts … [truncated 11398 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src/llm && cat > types.ts <<'EOF' export type Part = { … [truncated 11381 chars]
   - result: RUN v5.1.2 ~/dev/10pearls/challenges/bill-explainer/source Test Files 1 passed (1) Tests 15 passed (15) Start at 23:07:24 Duration 194ms (import 44%, transform 43%, tests 11%, worker 2%) > npm run typecheck --workspaces --if-present > @bill/core@0.1.0 typecheck > tsc -p tsconfig.json > @bill/cli@0.1.0 typecheck > tsc -p tsconfig.json
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/apps/cli && mkdir -p src/llm src/dev && … [truncated 4699 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/apps/cli && mkdir -p src/llm src/dev && cat > src/llm/fileCache.ts <<… [truncated 4641 chars]
   - result: RUN v5.1.2 ~/dev/10pearls/challenges/bill-explainer/source Test Files 7 passed (7) Tests 84 passed (84) Start at 23:07:38 Duration 518ms (import 38%, tests 34%, transform 26%, worker 2%) ok gemini gemini-4-hydrogen ok gemini gemini-3.8-flash fail openrouter google/gemma-4-31b-it:free RateLimitedError ok groq qwen/qwen3.8-27b M packages/core/src/index.ts ?? apps/cli/src/config.ts ?? apps/cli/src/dev/ ?? apps/cli/src/llm/ ?? apps/cli/test/config.test.ts ?? packages/core/src/llm/ ?? packages/core/t… [truncated 15 chars]
-- tool `Bash`: git add source/packages source/apps && git commit -q -m "feat(core): llm adapter with fallback chain, cache and log Co-A… [truncated 1631 chars]
+- tool `Bash`: git add source/packages source/apps && git commit -q -m "feat(core): llm adapter with fallback chain, cache and log Co-A… [truncated 1620 chars]
   - result: d57e9be feat(core): llm adapter with fallback chain, cache and log
 - tool `SubagentHandback`: 
   - result: {"success":true,"message":"Report delivered to your caller."}
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src/llm && python3 - <<'EO… [truncated 6592 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src/llm && python3 - <<'EOF' import re p='types.ts'; s=… [truncated 6563 chars]
   - result: openaiCompat.ts:49: messages: toMessages(req), gemini.ts:44: contents: toContents(req), import type { CacheStore, LlmRequest, Part, LlmResponse, Provider } from './types.js'; export async function sha256Hex(data: Uint8Array | string): Promise<string> { const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data; const buf = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
 ## Assistant
 
 Now tests: update existing toolCalls expectations and add new ones.
 
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && python3 - <<'EOF' p='packages/core/te… [truncated 4926 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && python3 - <<'EOF' p='packages/core/test/llm.test.ts'; s=open(p).re… [truncated 4933 chars]
   - result: RUN v5.1.2 ~/dev/10pearls/challenges/bill-explainer/source Test Files 1 passed (1) Tests 21 passed (21) Start at 23:10:34 Duration 199ms (import 44%, transform 42%, tests 13%, worker 2%) Test Files 7 passed (7) Tests 90 passed (90) Start at 23:10:34 Duration 537ms (import 37%, tests 36%, transform 26%, worker 2%)
-- tool `Bash`: git add source/packages source/apps && git commit -q -m "fix(core): fail on empty llm responses; support tool-call histo… [truncated 1151 chars]
+- tool `Bash`: git add source/packages source/apps && git commit -q -m "fix(core): fail on empty llm responses; support tool-call histo… [truncated 1140 chars]
   - result: bb9c7b9 fix(core): fail on empty llm responses; support tool-call history
 - tool `SubagentHandback`: 
   - result: {"success":true,"message":"Report delivered to your caller."}

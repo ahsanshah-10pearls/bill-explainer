@@ -20,9 +20,9 @@ Read once. One focused check per named risk. Read-only. No API calls; don't run 
 ## Output
 Begin directly: ### Spec Compliance (✅/❌ file:line; ⚠️) / ### Strengths / ### Issues (Critical/Important/Minor with file:line, what, why, fix) / ### Assessment — Task quality: Approved | Needs fixes, 1-2 sentences.
 
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-51… [truncated 19 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-513328e..f1fd4f0.diff
   - result: 1 # Review package: 513328e..HEAD 2 3 ## Commits 4 f1fd4f0 feat(eval): scoring and eval command 5 6 ## Files changed 7 source/apps/cli/package.json | 3 +- 8 source/apps/cli/src/commands/eval.ts | 149 ++++++++++++++++++++++++++++++++ 9 source/apps/cli/src/index.ts | 38 +++++++- 10 source/apps/cli/test/eval.test.ts | 45 ++++++++++ 11 source/eval/HISTORY.md | 2 + 12 source/eval/runs/.gitkeep | 0 13 source/package.json | 2 +- 14 source/packages/core/src/eval/index.ts | 1 + 15 source/packages/core/sr… [truncated 22134 chars]
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-9-br… [truncated 6 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-9-brief.md
   - result: 1 ### Task 9: Eval scoring and `npm run eval` 2 3 **Files:** 4 - Create: `source/packages/core/src/eval/score.ts`, `source/apps/cli/src/commands/eval.ts` 5 - Create: `source/eval/HISTORY.md`. Runs go to `source/eval/runs/` (committed). 6 - Test: `source/packages/core/test/score.test.ts` 7 8 **Interfaces:** 9 - Produces: 10 - `scoreLevel1(pred: Level1, truth: Level1): { field: string; ok: boolean; pred: unknown; truth: unknown }[]` 11 - `scoreHistory(pred: HistoryRow[], truth: HistoryRow[])` (sam… [truncated 969 chars]
 ## Assistant
 

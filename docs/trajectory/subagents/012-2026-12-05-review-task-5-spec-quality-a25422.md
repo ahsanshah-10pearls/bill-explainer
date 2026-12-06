@@ -33,11 +33,11 @@ Read once. One focused check per named risk. Read-only (do not modify files or g
 ## Output
 Begin directly: ### Spec Compliance (✅/❌ file:line; ⚠️) / ### Strengths / ### Issues (Critical/Important/Minor with file:line, what, why, fix) / ### Assessment — Task quality: Approved | Needs fixes, 1-2 sentences.
 
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/ && ca… [truncated 72 chars] (Read brief, report, and diff size)
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/ && cat task-5-brief.md task-5-repo… [truncated 43 chars](Read brief, report, and diff size)
   - result: ### Task 5: LLM layer (providers, fallback, cache, log) **Files:** - Create: `source/packages/core/src/llm/{types.ts,errors.ts,gemini.ts,openaiCompat.ts,chain.ts,cache.ts,log.ts}` - Create: `docs/research/free-models.md` - Test: `source/packages/core/test/llm.test.ts` **Interfaces:** - Produces: - `type Part = { text: string } | { image: Uint8Array; mime: string }` - `type LlmRequest = { system: string; parts: Part[]; json?: boolean; tools?: ToolDef[]; promptVersion: string }` - `type LlmRespons… [truncated 3980 chars]
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-7b… [truncated 19 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-7b92666..d57e9be.diff
   - result: 1 # Review package: 7b92666..HEAD 2 3 ## Commits 4 d57e9be feat(core): llm adapter with fallback chain, cache and log 5 6 ## Files changed 7 source/apps/cli/src/config.ts | 52 +++++++ 8 source/apps/cli/src/dev/ping.ts | 13 ++ 9 source/apps/cli/src/llm/fileCache.ts | 19 +++ 10 source/apps/cli/test/config.test.ts | 37 +++++ 11 source/packages/core/src/index.ts | 1 + 12 source/packages/core/src/llm/cache.ts | 38 ++++++ 13 source/packages/core/src/llm/chain.ts | 34 +++++ 14 source/packages/core/src/… [truncated 32218 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && grep -rn "from 'node:\|require(\|Buff… [truncated 110 chars] (Check core for Node-only imports and engines)
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source && grep -rn "from 'node:\|require(\|Buffer\|btoa" packages/core/src |… [truncated 81 chars](Check core for Node-only imports and engines)
   - result: packages/core/src/llm/http.ts:6:/** Uint8Array to base64 without Buffer/btoa so it runs in browser and Node. */ packages/core/src/llm/cache.ts:5: const buf = await crypto.subtle.digest('SHA-256', bytes as BufferSource); package.json:10: "engines": { package.json:11: "node": ">=22"
 - tool `SubagentHandback`: 
   - result: {"success":true,"message":"Report delivered to your caller."}

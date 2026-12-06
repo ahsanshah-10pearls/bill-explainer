@@ -21,9 +21,9 @@ Read the diff once. Read-only. Do not dispatch subagents. Do not run ping or any
 ## Output
 For each finding: ADDRESSED / NOT ADDRESSED with file:line evidence. Then New issues in fix diff (Critical/Important/Minor with file:line), Out-of-Scope Observations, and final line: Verdict: All addressed | Open findings remain.
 
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; wc -l… [truncated 63 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; wc -l review-d57e9be..bb9c7b9.diff… [truncated 34 chars]
   - result: 428 review-d57e9be..bb9c7b9.diff # Review package: d57e9be..HEAD ## Commits bb9c7b9 fix(core): fail on empty llm responses; support tool-call history ## Files changed source/packages/core/src/llm/cache.ts | 11 ++-- source/packages/core/src/llm/gemini.ts | 50 +++++++++++++++---- source/packages/core/src/llm/openaiCompat.ts | 50 +++++++++++++------ source/packages/core/src/llm/types.ts | 16 +++++- source/packages/core/test/llm.test.ts | 75 +++++++++++++++++++++++++++- 5 files changed, 171 insertio… [truncated 20305 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core && sed -n 1,12p test/llm.t… [truncated 6 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core && sed -n 1,12p test/llm.test.ts
   - result: import { describe, expect, it } from 'vitest'; import { createGemini, createOpenAICompat, createChain, withCache, withLog, memoryCache, MissingApiKeyError, RateLimitedError, ModelError, type Transport, type LlmRequest, type LogEntry, type Provider, } from '../src/index.js'; type Call = { url: string; init: RequestInit }; function fake(responses: (Response | Error)[]): Transport & { calls: Call[] } { const calls: Call[] = []; let i = 0; return {
 - tool `SubagentHandback`: 
   - result: {"success":true,"message":"Report delivered to your caller."}

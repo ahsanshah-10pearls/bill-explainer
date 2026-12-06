@@ -25,7 +25,7 @@ Read once. Read-only. No API calls. Don't dispatch subagents. Scope: findings + 
 ## Output
 For each finding: ADDRESSED / NOT ADDRESSED with file:line evidence. Then New issues in fix diff (Critical/Important/Minor with file:line), Out-of-Scope Observations, final line: Verdict: All addressed | Open findings remain.
 
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; cat r… [truncated 54 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; cat review-445fa2b..513328e.diff; … [truncated 25 chars]
   - result: # Review package: 445fa2b..HEAD ## Commits 513328e fix(core): safer re-read, KE-only charge sum check, surface filled keys ## Files changed source/packages/core/src/extract/consistency.ts | 12 ++- source/packages/core/src/extract/extract.ts | 104 +++++++++++++++++------- source/packages/core/src/normalize/bill.ts | 8 +- source/packages/core/test/extract.test.ts | 83 +++++++++++++++++++ source/packages/core/test/normalize.test.ts | 5 ++ 5 files changed, 180 insertions(+), 32 deletions(-) ## Diff … [truncated 25435 chars]
 ## Assistant
 

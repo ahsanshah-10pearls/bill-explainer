@@ -37,13 +37,13 @@ Begin directly with:
 ### Assessment — Task quality: Approved | Needs fixes; 1-2 sentence reasoning.
 Calibrate: Important = can't be trusted until fixed. Coverage nits are Minor.
 
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-1-br… [truncated 6 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-1-brief.md
   - result: 1 ### Task 1: Workspace scaffold and project rules 2 3 **Files:** 4 - Create: `source/package.json` (workspaces `packages/*`, `apps/*`), `source/tsconfig.base.json`, `source/vitest.workspace.ts` 5 - Create: `source/packages/core/{package.json,tsconfig.json,src/index.ts}` 6 - Create: `.gitignore` (`.env`, `node_modules`, `dist`, `.cache`, `logs`, `.DS_Store`), `CLAUDE.md` 7 - Test: `source/packages/core/test/smoke.test.ts` 8 9 **Interfaces:** 10 - Produces: package `@bill/core`. Root scripts `tes… [truncated 855 chars]
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-1-re… [truncated 7 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-1-report.md
   - result: 1 # Task 1 report 2 Implemented workspace scaffold (source/package.json, tsconfig.base.json, vitest.config.ts with test.projects since vitest 5.1.2 uses projects; @bill/core with VERSION), .gitignore additions, CLAUDE.md. 3 Pins: typescript 7.0.2, vitest 5.1.2 (exact). 4 RED: `npm test` failed on `import '../src'` (module missing), "Test Files 1 failed". 5 GREEN: `npm test` -> 1 passed; `npm run typecheck` clean; eval/generate/check-submission echo and exit 1. 6 Notes: apps/ dir not created (an … [truncated 170 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; wc -l… [truncated 51 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; wc -l review-*.diff; grep -n '^dif… [truncated 22 chars]
   - result: 1765 review-4b9d76d..93d84e2.diff 20:diff --git a/.gitignore b/.gitignore 32:diff --git a/CLAUDE.md b/CLAUDE.md 104:diff --git a/source/package-lock.json b/source/package-lock.json 1660:diff --git a/source/package.json b/source/package.json 1685:diff --git a/source/packages/core/package.json b/source/packages/core/package.json 1702:diff --git a/source/packages/core/src/index.ts b/source/packages/core/src/index.ts 1709:diff --git a/source/packages/core/test/smoke.test.ts b/source/packages/core/te… [truncated 246 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; sed -… [truncated 175 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; sed -n 1,103p review-*.diff; sed -… [truncated 146 chars]
   - result: # Review package: 4b9d76d..HEAD ## Commits 93d84e2 chore: workspace scaffold and project rules ## Files changed .gitignore | 6 + CLAUDE.md | 66 ++ source/package-lock.json | 1550 +++++++++++++++++++++++++++++++ source/package.json | 19 + source/packages/core/package.json | 11 + source/packages/core/src/index.ts | 1 + source/packages/core/test/smoke.test.ts | 8 + source/packages/core/tsconfig.json | 4 + source/tsconfig.base.json | 14 + source/vitest.config.ts | 7 + 10 files changed, 1686 insertio… [truncated 7562 chars]
 ## Assistant
 

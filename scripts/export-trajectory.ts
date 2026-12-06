@@ -5,26 +5,42 @@
  * npx tsx scripts/export-trajectory.ts --project <~/.claude/projects/<dir>> --out docs/trajectory \
  *   [--prompts source/packages/core/src/prompts] [--llm-logs source/logs/llm] [--max-text 4000]
  */
+import { userInfo } from 'node:os';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REDACTED = '[redacted]';
 
+const escRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function usernameRe(): RegExp | null {
+  let u = '';
+  try {
+    u = userInfo().username;
+  } catch {
+    /* no passwd entry */
+  }
+  return u.length >= 3 ? new RegExp(`(?<![A-Za-z0-9])${escRe(u.length > 8 ? u.slice(0, 8) : u)}[A-Za-z0-9]*`, 'g') : null;
+}
+const USER_RE = usernameRe();
+
 export function redact(input: string): string {
-  return input
+  return (USER_RE ? input.replace(USER_RE, '<user>') : input)
     .replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=_-]*/gi, '[base64 omitted]')
     .replace(/[A-Za-z0-9+/=]{200,}/g, '[base64 omitted]')
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, REDACTED)
     .replace(/sk-or-v1-[0-9a-f]+/g, REDACTED)
     .replace(/gsk_[0-9A-Za-z]{20,}/g, REDACTED)
-    .replace(/((?:api[_-]?key|token|secret)["']?\s*[:=]\s*)\S+/gi, `$1${REDACTED}`)
+    .replace(/((?:api[_-]?key|token|secret)\\?["']?\s*[:=]\s*)\S+/gi, `$1${REDACTED}`)
+    .replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]{8,}/g, `$1${REDACTED}`)
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, REDACTED)
     .replace(/\d{5}-\d{7}-\d/g, REDACTED)
+    .replace(/\+92[ -]?\d{3}[ -]?\d{7}/g, REDACTED)
+    .replace(/\b0\d{3}[- ]?\d{7}\b/g, REDACTED)
     .replace(/\d{10,}/g, REDACTED)
     .replace(/\/Users\/[^/\s"'`]+\//g, '~/')
     .replace(/\/Users\/[^/\s"'`]+/g, '~')
-    .replace(/-Users-[A-Za-z0-9]+-/g, '-~-')
+    .replace(/-Users-[A-Za-z0-9]*-?/g, '-~-')
     // leftovers: bare pattern mentions (e.g. a prompt describing the redaction rules) or truncated paths
     .replace(/AIza|gsk_|sk-or-|@gmail/g, '[key-prefix]')
     .replace(/\/Users\//g, '~/');
@@ -56,7 +72,7 @@ function toolSummary(b: Block): string {
   const i = b.input ?? {};
   const detail = (i.command ?? i.file_path ?? i.description ?? i.pattern ?? i.skill ?? i.prompt ?? i.path ?? '') as string;
   const desc = i.description && i.command ? ` (${String(i.description)})` : '';
-  return `- tool \`${b.name}\`: ${truncate(oneLine(String(detail)), 120)}${desc ? truncate(desc, 80) : ''}`;
+  return `- tool \`${b.name}\`: ${truncate(oneLine(redact(String(detail))), 120)}${desc ? truncate(oneLine(redact(desc)), 80) : ''}`;
 }
 
 function resultText(c: unknown): string {
@@ -98,7 +114,7 @@ function render(events: Ev[], maxText: number): Rendered | null {
       for (const b of blocks) {
         if (b.type === 'text' && b.text?.trim()) {
           lastAssistant = b.text;
-          parts.push(`## Assistant\n\n${redact(maxText ? truncate(b.text, maxText) : b.text)}\n`);
+          parts.push(`## Assistant\n\n${(maxText ? truncate(redact(b.text), maxText) : redact(b.text))}\n`);
         } else if (b.type === 'tool_use') {
           parts.push(redact(toolSummary(b)));
         }
@@ -111,7 +127,7 @@ function render(events: Ev[], maxText: number): Rendered | null {
     md: parts.join('\n') + '\n',
     date: date || 'unknown',
     firstPrompt,
-    outcome: redact(truncate(oneLine(lines[lines.length - 1] ?? ''), 160)),
+    outcome: truncate(oneLine(redact(lines[lines.length - 1] ?? '')), 160),
   };
 }
 

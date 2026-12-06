@@ -1,10 +1,10 @@
 # Trajectory index
 
-Exported Claude Code sessions (redacted). Main sessions: 2. Subagent sessions: 52.
+Exported Claude Code sessions (redacted). Main sessions: 2. Subagent sessions: 53.
 
 | Kind | File | Date | Title / first prompt | Outcome (last assistant line) |
 |---|---|---|---|---|
-| main | [001](001-2026-12-05-review-the-challenge-spec-and-data-and-l.md) | 2026-12-05 | review the challenge spec and data, and lets plan to build the application we can decide if we want  | Task 19 (trajectory export) is still running. |
+| main | [001](001-2026-12-05-review-the-challenge-spec-and-data-and-l.md) | 2026-12-05 | review the challenge spec and data, and lets plan to build the application we can decide if we want  | The export review found that your Mac username still appears in some exported tool output, and that the truncation test didn't really test truncation. Both are … [truncated 120 chars] |
 | main | [002](002-2026-12-05-can-we-design-engineering-workflow-and-s.md) | 2026-12-05 | can we design engineering workflow and skills etc? | **My question:** when you picture this workflow, what is it mainly for? Is it mostly about shipping a correct solution by Sunday, about showing the judges a dis… [truncated 176 chars] |
 | subagent | [001](subagents/001-2026-12-05-builder-check-on-design-doc-ad8c3b.md) | 2026-12-05 | Builder check on design doc |  |
 | subagent | [002](subagents/002-2026-12-05-implement-task-1-workspace-scaffold-aca4b7.md) | 2026-12-05 | Implement Task 1: workspace scaffold | Still installing. Wait more. |
@@ -58,3 +58,4 @@ Exported Claude Code sessions (redacted). Main sessions: 2. Subagent sessions: 5
 | subagent | [050](subagents/050-2026-12-06-re-review-task-18-fix-round-1-a8fd47.md) | 2026-12-06 | Re-review Task 18 fix round 1 |  |
 | subagent | [051](subagents/051-2026-12-06-re-review-task-18-fix-round-2-a5a4fd.md) | 2026-12-06 | Re-review Task 18 fix round 2 | The export chain looks right. Next I'll check the full `extract.ts` for any other catch that could still swallow a miss, plus the `eval.ts` outer catch and the … [truncated 14 chars] |
 | subagent | [052](subagents/052-2026-12-06-implement-task-19-export-trajectory-a344a9.md) | 2026-12-06 | Implement Task 19: export trajectory |  |
+| subagent | [053](subagents/053-2026-12-06-review-task-19-spec-quality-a49140.md) | 2026-12-06 | Review Task 19 (spec + quality) |  |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { exportTrajectory, redact, truncate } from '../export-trajectory.ts';
 
@@ -18,7 +18,7 @@ function fixture() {
       { type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'ls -la', description: 'list' } },
     ] } },
     { type: 'user', timestamp: '2026-12-05T10:00:06Z', message: { role: 'user', content: [
-      { type: 'tool_result', tool_use_id: 't1', content: 'x'.repeat(2000) },
+      { type: 'tool_result', tool_use_id: 't1', content: 'lorem ipsum, dolor sit. '.repeat(100) },
     ] } },
     { type: 'assistant', timestamp: '2026-12-05T10:00:09Z', message: { role: 'assistant', content: [{ type: 'text', text: 'All done.' }] } },
   ];
@@ -43,6 +43,13 @@ describe('redact', () => {
   it('masks bare pattern mentions and truncated home paths', () => {
     expect(redact('grep AIza|gsk_|sk-or-|@gmail|/Users/ end')).not.toMatch(/AIza|gsk_|sk-or-|@gmail|\/Users\//);
   });
+  it('redacts username, phones, bearer, escaped secrets', () => {
+    const u = userInfo().username;
+    const s = redact(`drwx ${u} staff; -Users-${u.slice(0, 4)}… 0300-1234567 +92 300 1234567 Bearer abcdef123456 {\\"api_key\\": \\"zzz\\"}`);
+    expect(s).not.toMatch(new RegExp(`${u}|0300|zzz|abcdef123456|1234567`));
+    expect(s).toContain('<user>');
+    expect(s).not.toContain('-Users-');
+  });
   it('truncates', () => {
     expect(truncate('x'.repeat(600), 500).length).toBeLessThan(530);
     expect(truncate('short', 500)).toBe('short');
@@ -62,7 +69,8 @@ describe('exportTrajectory', () => {
     expect(text).not.toMatch(/AIza|35202|@gmail|\/Users\//);
     expect(text).not.toContain('secret thoughts');
     expect(text).toContain('Bash');
-    expect(text).not.toContain('x'.repeat(600));
+    expect(text).toMatch(/\[truncated \d+ chars\]/);
+    expect(text).not.toContain('lorem ipsum, dolor sit. '.repeat(30));
     expect(readdirSync(join(out, 'subagents')).length).toBe(1);
     const index = readFileSync(join(out, 'INDEX.md'), 'utf8');
     expect(index).toContain('001');

@@ -24,9 +24,9 @@ Controller already ran the full suite: 165/165 pass. Read the diff once. Read-on
 
 Output: per finding ADDRESSED / NOT ADDRESSED with file:line; New issues in fix diff (Critical/Important/Minor with file:line); Out-of-Scope Observations; final line Verdict: All addressed | Open findings remain.
 
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/; wc -… [truncated 64 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/; wc -l review-2887a90..70b30ab.dif… [truncated 35 chars]
   - result: 270 review-2887a90..70b30ab.diff # Review package: 2887a90..HEAD ## Commits 70b30ab fix(core): clearer season windows, LESCO-safe forecast, net-export guards ## Files changed source/packages/core/src/facts/q01NetMetering.ts | 4 +- source/packages/core/src/facts/q02Highest.ts | 4 +- source/packages/core/src/facts/q05YoY.ts | 6 +-- source/packages/core/src/facts/q07Seasons.ts | 9 +++- source/packages/core/src/facts/q10Forecast.ts | 10 +--- source/packages/core/src/facts/q11SetAside.ts | 2 +- sourc… [truncated 15916 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src/facts; grep -n "months… [truncated 117 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src/facts; grep -n "monthsRange\|export function unitsS… [truncated 88 chars]
   - result: 31:export function currentUnits(b: ExtendedBill): number | null { 32- if (!b.bill_month) return b.units_consumed; 33- return unitsFor(b, b.bill_month) ?? b.units_consumed; 34-} 35- 36:export const monthsRange = (end: string, count: number): string[] => 37- Array.from({ length: count }, (_, i) => addMonths(end, i - count + 1)); 38- 39-/** prev12: the 12 months before bill_month. incl12: the 12 months ending at bill_month. Rows are in month order; missing months are absent. */ 40-export function w… [truncated 1056 chars]
 - tool `SubagentHandback`: 
   - result: {"success":true,"message":"Report delivered to your caller."}

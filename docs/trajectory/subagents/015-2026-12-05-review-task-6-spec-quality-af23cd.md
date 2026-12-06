@@ -20,9 +20,9 @@ Base bb9c7b9, Head 0a8ec29. Diff file: ~/dev/10pearls/challenges/bill-explainer/
 ## Output
 Begin directly: ### Spec Compliance (✅/❌ file:line; ⚠️) / ### Strengths / ### Issues (Critical/Important/Minor with file:line, what, why, fix) / ### Assessment — Task quality: Approved | Needs fixes, 1-2 sentences.
 
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; cat t… [truncated 150 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; cat task-6-brief.md | head -80; gr… [truncated 121 chars]
   - result: ### Task 6: Image preprocessing **Files:** - Create: `source/packages/core/src/image/types.ts`, `source/apps/cli/src/image/sharp.ts` - Browser implementation comes in Task 14. - Test: `source/apps/cli/test/image.test.ts` **Interfaces:** - Produces: - `interface ImagePrep { prepare(bytes: Uint8Array, mime: string): Promise<{ bytes: Uint8Array; mime: 'image/jpeg'; width: number; height: number }> }` - `sharpPrep: ImagePrep` - Throws `UnreadableImageError` for non-images. - [ ] **Step 1:** Write te… [truncated 11935 chars]
-- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src; cat image/types.ts im… [truncated 176 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/source/packages/core/src; cat image/types.ts image/index.ts; grep -n image i… [truncated 147 chars]
   - result: export interface PreparedImage { bytes: Uint8Array; mime: 'image/jpeg'; width: number; height: number; } export interface ImagePrep { prepare(bytes: Uint8Array, mime: string): Promise<PreparedImage>; } export * from './types.js'; 6:export * from './image/index.js'; llm/errors.ts:26:export class UnreadableImageError extends Error { llm/errors.ts:29: this.name = 'UnreadableImageError'; llm/types.ts:1:export type Part = { text: string } | { image: Uint8Array; mime: string }; llm/types.ts-2-export i… [truncated 266 chars]
 ## Assistant
 

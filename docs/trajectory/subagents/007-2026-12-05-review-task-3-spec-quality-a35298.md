@@ -28,7 +28,7 @@ Read once. One focused check per named risk only. Read-only. Don't re-run the su
 ## Output
 Begin directly: ### Spec Compliance (✅/❌ file:line; ⚠️) / ### Strengths / ### Issues (Critical/Important/Minor with file:line, what, why, fix) / ### Assessment — Task quality: Approved | Needs fixes, 1-2 sentences.
 
-- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-8f… [truncated 19 chars]
+- tool `Read`: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-8f9cf24..5016b3f.diff
   - result: 1 # Review package: 8f9cf24..HEAD 2 3 ## Commits 4 5016b3f feat(core): value normalisers 5 6 ## Files changed 7 source/packages/core/src/index.ts | 1 + 8 source/packages/core/src/normalize/amount.ts | 14 +++++ 9 source/packages/core/src/normalize/bill.ts | 50 +++++++++++++++ 10 source/packages/core/src/normalize/date.ts | 49 +++++++++++++++ 11 source/packages/core/src/normalize/index.ts | 4 ++ 12 source/packages/core/src/normalize/provider.ts | 9 +++ 13 source/packages/core/test/normalize.test.t… [truncated 11801 chars]
 - tool `SubagentHandback`: 
   - result: {"success":true,"message":"Report delivered to your caller."}

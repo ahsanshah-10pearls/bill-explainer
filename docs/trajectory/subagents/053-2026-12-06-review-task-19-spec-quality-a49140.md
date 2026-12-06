@@ -1,0 +1,26 @@
+# Subagent 053: Review Task 19 (spec + quality)
+
+Date: 2026-12-06
+
+## User
+
+Review one task: spec compliance then quality. Task-scoped gate.
+Brief: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-19-brief.md
+Rulings: script scripts/export-trajectory (repo root) with tests run by `cd source && npm test`; per main session docs/trajectory/NNN-<date>-<title>.md (user prompts verbatim, assistant text, tool calls one line each ≤120 chars, tool results truncated 500); subagents under docs/trajectory/subagents/; INDEX.md with date, title, one-line outcome. Redaction tested: API keys ([key-prefix]…, [key-prefix]v1-…, [key-prefix]…, generic key/token/secret assignments), emails, CNIC, ≥10-digit runs, base64 blobs and data:image URIs, ~/ → ~/. No images. Copy prompts to docs/trajectory/api-prompts/ + scrubbed ≤50-line llm log sample. Generic .claude/skills/export-trajectory/SKILL.md. Output grep for [key-prefix]|[key-prefix]|[key-prefix]|[key-prefix]|~/ = 0 (controller confirmed 0, plus no user email fragments).
+Implementer report: ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/task-19-report.md
+Diff (base 8afcfb1, head c8c9dea): ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder/review-8afcfb1..c8c9dea.diff — 770 KB mostly the exported docs; read the script, tests, skill and vitest config hunks fully; SAMPLE the docs (INDEX.md + 2 session files) rather than reading all.
+Read-only; no API calls; no subagents. Named risks: redaction order (e.g. masking a key before truncation could leave a partial key prefix visible); JSON-escaped secrets in transcripts (e.g. keys inside escaped strings \" or split across lines); phone numbers (e.g. [redacted]) not covered; whether `[key-prefix]` masking hides legitimate content; personal names (the user's name appears in git config — fine as author).
+Output: ### Spec Compliance / ### Strengths / ### Issues (Critical/Important/Minor with file:line) / ### Assessment — Task quality: Approved | Needs fixes.
+
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; cat task-19-brief.md | head -60; g… [truncated 77 chars]
+  - result: ### Task 19: `export-trajectory` skill **Files:** - Create: `.claude/skills/export-trajectory/SKILL.md` (generic), `scripts/export-trajectory.ts` - Create: `docs/trajectory/` (index + scrubbed sessions) - Test: `scripts/test/export-trajectory.test.ts` **Interfaces:** - Produces: `npx tsx scripts/export-trajectory.ts --project <~/.claude/projects/...dir> --out docs/trajectory`. It writes `NNN-<date>-<title>.md` per session (user prompts, assistant text, tool calls summarised as one line each) and… [truncated 1010 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/.superpowers/sdd/2026-12-05-bill-decoder; sed -n 5801,6200p review-8afcfb1..… [truncated 57 chars]
+  - result: diff --git a/scripts/export-trajectory.ts b/scripts/export-trajectory.ts new file mode 100644 index 0000000..46cb76b --- /dev/null +++ b/scripts/export-trajectory.ts @@ -0,0 +1,245 @@ +#!/usr/bin/env -S npx tsx +/** + * Export Claude Code session transcripts (JSONL) as redacted Markdown. + * + * npx tsx scripts/export-trajectory.ts --project <~/.claude/projects/<dir>> --out docs/trajectory \ + * [--prompts source/packages/core/src/prompts] [--llm-logs source/logs/llm] [--max-text 4000] + */ +imp… [truncated 19728 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer; ls docs/trajectory | head; ls docs/trajectory/subagents | wc -l; du -sh doc… [truncated 722 chars]
+  - result: 001-2026-12-05-review-the-challenge-spec-and-data-and-l.md 002-2026-12-05-can-we-design-engineering-workflow-and-s.md INDEX.md api-prompts subagents 52 828K docs/trajectory 0 10 docs/trajectory/subagents/052-2026-12-06-implement-task-19-export-trajectory-a344a9.md:<user> 5 docs/trajectory/subagents/001-2026-12-05-builder-check-on-design-doc-ad8c3b.md:<user> 2 docs/trajectory/subagents/002-2026-12-05-implement-task-1-workspace-scaffold-aca4b7.md:<user> 2 docs/trajectory/subagents/001-2026-12-05-b… [truncated 1857 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/docs/trajectory; grep -rEho '.{40}<user>.{30}' . | head -6; grep -rEho '.{30… [truncated 153 chars]
+  - result: .v2-gemini-3.8-flash.json -rw-r--r--@ 1 <user> staff 844 Dec 6 13:21 sourc 168464 ?? S 10:47PM 0:08.90 npm install <user> 74628 0.0 0.0 488790000 265 && cat > /private/tmp/claude-502/-~-<user>… [truncated 1238 chars] (View ainer.git (push) total 16 drwxr-xr-x@ 7 <user> staff 224 Dec 5 22:34 . drw staff 128 Dec 5 22:18 .. -rw-r--r--@ 1 <user> staff 6148 Dec 5 22:19 .DS_ taff 416 Dec 5 22:27 .git drwxr-xr-x@ 4 <user> staff 128 Dec 5 22:19 data e 1 origin https://github.com/ahsanshah-10pearls/bill-… [truncated 2169 chars]
+- tool `Bash`: cd ~/dev/10pearls/challenges/bill-explainer/docs/trajectory; grep -rl '<user>' . | wc -l; grep -rEo 'github.com/[A-Za-z0… [truncated 137 chars]
+  - result: 4 2 subagents/001-2026-12-05-builder-check-on-design-doc-ad8c3b.md:github.com/ahsanshah-10pearls subagents/049-2026-12-06-review-task-18-spec-quality-a1f878.md:1 Author: Syed Muhammad Ahsan Hameed <[redacted]>
+- tool `SubagentHandback`: 
+  - result: {"success":true,"message":"Report delivered to your caller."}
