@@ -15,7 +15,7 @@ export interface ProxyError { error: string; message: string; retryAfterMs?: num
 export const MAX_BODY_BYTES = 6 * 1024 * 1024;
 export const RATE_LIMIT = 30;
 export const RATE_WINDOW_MS = 10 * 60_000;
-const MAX_PARTS = 4, MAX_HISTORY = 20, MAX_SYSTEM = 20_000, MAX_TEXT = 50_000, MAX_IMAGES = 2;
+const MAX_PARTS = 4, MAX_HISTORY = 20, MAX_TEXT = 50_000, MAX_IMAGES = 2;
 
 type Env = Record<string, string | undefined>;
 const transport: Transport = { fetch: (url, init) => fetch(url, init) };
@@ -103,9 +103,10 @@ function parseHistory(history: unknown[]): { turns: LlmRequest['history'] } | { 
   return { turns: turns as LlmRequest['history'] };
 }
 
-function promptAllowed(version: string): boolean {
+/** The bundled system prompt for a version, or null when the version is unknown. */
+function bundledPrompt(version: string): string | null {
   const name = version.split('.')[0] ?? '';
-  try { getPrompt(name, version); return true; } catch { return false; }
+  try { return getPrompt(name, version).text; } catch { return null; }
 }
 
 const bad = (message: string, status = 400, error = 'BadRequest') => ({ status, body: { error, message } as ProxyError });
@@ -116,7 +117,7 @@ export async function handleLlmRequest(
   deps: ProxyDeps = {},
 ): Promise<{ status: number; body: LlmResponse | ProxyError }> {
   const b = req.body as Partial<LlmRequestWire> | null;
-  if (!b || typeof b !== 'object' || typeof b.system !== 'string' || typeof b.promptVersion !== 'string' || !Array.isArray(b.parts)) {
+  if (!b || typeof b !== 'object' || typeof b.promptVersion !== 'string' || !Array.isArray(b.parts)) {
     return bad('Malformed request.');
   }
   if (JSON.stringify(b).length > MAX_BODY_BYTES) {
@@ -126,8 +127,9 @@ export async function handleLlmRequest(
   if (wait !== null) {
     return { status: 429, body: { error: 'RateLimited', message: 'Too many requests. Please wait a few minutes.', retryAfterMs: wait } };
   }
-  if (!promptAllowed(b.promptVersion)) return bad('Unknown prompt version.');
-  if (b.system.length > MAX_SYSTEM) return bad('System prompt too long.');
+  // The system prompt always comes from the server's bundle; any client-supplied `system` is ignored.
+  const system = bundledPrompt(b.promptVersion);
+  if (system === null) return bad('Unknown prompt version.');
   const partsErr = checkParts(b.parts);
   if (partsErr) return bad(partsErr);
   if (b.json !== undefined && typeof b.json !== 'boolean') return bad('Malformed request.');
@@ -156,7 +158,7 @@ export async function handleLlmRequest(
       ? (deps.extract ?? ((e) => buildProvidersFromEnv(e, transport)))(exEnv)
       : (deps.answer ?? ((e) => buildAnswerProvidersFromEnv(e, transport)))(webTimeoutEnv(env));
     const request = {
-      system: b.system,
+      system,
       parts: toParts(b.parts),
       json: b.json,
       tools,

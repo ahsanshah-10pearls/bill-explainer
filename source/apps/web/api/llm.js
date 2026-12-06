@@ -65164,7 +65164,6 @@ var RATE_LIMIT = 30;
 var RATE_WINDOW_MS = 10 * 6e4;
 var MAX_PARTS = 4;
 var MAX_HISTORY = 20;
-var MAX_SYSTEM = 2e4;
 var MAX_TEXT = 5e4;
 var MAX_IMAGES = 2;
 var transport = { fetch: (url2, init) => fetch(url2, init) };
@@ -65240,19 +65239,18 @@ function parseHistory(history) {
   }
   return { turns };
 }
-function promptAllowed(version3) {
+function bundledPrompt(version3) {
   const name323 = version3.split(".")[0] ?? "";
   try {
-    getPrompt(name323, version3);
-    return true;
+    return getPrompt(name323, version3).text;
   } catch {
-    return false;
+    return null;
   }
 }
 var bad = (message, status = 400, error62 = "BadRequest") => ({ status, body: { error: error62, message } });
 async function handleLlmRequest(req, env, deps = {}) {
   const b = req.body;
-  if (!b || typeof b !== "object" || typeof b.system !== "string" || typeof b.promptVersion !== "string" || !Array.isArray(b.parts)) {
+  if (!b || typeof b !== "object" || typeof b.promptVersion !== "string" || !Array.isArray(b.parts)) {
     return bad("Malformed request.");
   }
   if (JSON.stringify(b).length > MAX_BODY_BYTES) {
@@ -65262,8 +65260,8 @@ async function handleLlmRequest(req, env, deps = {}) {
   if (wait !== null) {
     return { status: 429, body: { error: "RateLimited", message: "Too many requests. Please wait a few minutes.", retryAfterMs: wait } };
   }
-  if (!promptAllowed(b.promptVersion)) return bad("Unknown prompt version.");
-  if (b.system.length > MAX_SYSTEM) return bad("System prompt too long.");
+  const system = bundledPrompt(b.promptVersion);
+  if (system === null) return bad("Unknown prompt version.");
   const partsErr = checkParts(b.parts);
   if (partsErr) return bad(partsErr);
   if (b.json !== void 0 && typeof b.json !== "boolean") return bad("Malformed request.");
@@ -65290,7 +65288,7 @@ async function handleLlmRequest(req, env, deps = {}) {
     if (extract && !deps.extract && specsFromEnv(exEnv).length === 0) throw new MissingApiKeyError("any provider");
     const llm = extract ? (deps.extract ?? ((e2) => buildProvidersFromEnv(e2, transport)))(exEnv) : (deps.answer ?? ((e2) => buildAnswerProvidersFromEnv(e2, transport)))(webTimeoutEnv(env));
     const request = {
-      system: b.system,
+      system,
       parts: toParts2(b.parts),
       json: b.json,
       tools,
