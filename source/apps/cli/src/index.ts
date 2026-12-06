@@ -5,7 +5,7 @@ import { checkSubmission } from './submission/check.js';
 import { AllBillsFailedError, runEval } from './commands/eval.js';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { withCache, withLog, type Provider } from '@bill/core';
-import { recordingStore, replayProvider, writeManifest } from './llm/replay.js';
+import { CacheMissError, readManifest, recordingProviderFor, replayProviderFor, writeManifest, type ProviderFor } from './llm/replay.js';
 import { buildAnswerProvidersFromEnv, buildProvidersFromEnv, fetchTransport, loadEnv } from './config.js';
 import { fileCache } from './llm/fileCache.js';
 import { runGenerate } from './commands/generate.js';
@@ -36,17 +36,20 @@ async function main(argv: string[]): Promise<number> {
     const base = process.env.INIT_CWD ?? process.cwd();
     const snapDir = resolve(base, values['cache-dir'] ?? 'eval/cache');
     let llm: Provider;
+    let llmFor: ProviderFor | undefined;
     if (values.replay) {
-      llm = replayProvider(snapDir);
+      const m = readManifest(snapDir);
+      llm = { name: 'replay', model: m.model, async generate() { throw new CacheMissError('no per-bill provider'); } };
+      llmFor = replayProviderFor(snapDir);
     } else {
       loadEnv(resolve(base, '.env'));
       mkdirSync(resolve(base, 'logs/llm'), { recursive: true });
       const logFile = resolve(base, `logs/llm/${new Date().toISOString().slice(0, 10)}.jsonl`);
-      const store = values.snapshot ? recordingStore(fileCache(resolve(base, '.cache/llm')), snapDir) : fileCache(resolve(base, '.cache/llm'));
       llm = withCache(
         withLog(buildProvidersFromEnv(process.env, fetchTransport), (e) => appendFileSync(logFile, JSON.stringify(e) + '\n')),
-        store,
+        fileCache(resolve(base, '.cache/llm')),
       );
+      if (values.snapshot) llmFor = recordingProviderFor(llm, snapDir);
     }
     try {
     const res = await runEval(
@@ -60,12 +63,12 @@ async function main(argv: string[]): Promise<number> {
         ...(values.note ? { note: values.note } : {}),
         ...(values.replay ? { noWrite: true } : {}),
       },
-      { llm, prep: sharpPrep },
+      { llm, ...(llmFor ? { llmFor } : {}), prep: sharpPrep },
     );
     if (values.snapshot) writeManifest(snapDir, { model: res.run.model, prompt: res.run.prompt });
 
     } catch (e) {
-      if (e instanceof AllBillsFailedError || (e instanceof Error && /cache miss/.test(e.message))) {
+      if (e instanceof AllBillsFailedError || e instanceof CacheMissError) {
         console.error(e.message);
         return 1;
       }

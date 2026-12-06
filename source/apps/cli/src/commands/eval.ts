@@ -1,6 +1,8 @@
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { extname, join } from 'node:path';
+import { CacheMissError, type ProviderFor } from './../llm/replay.js';
 import {
   ExtendedBillSchema, extractBill, getPrompt, scoreHistory, scoreLevel1, toLevel1,
   type ExtendedBill, type FieldResult, type ImagePrep, type Provider,
@@ -17,7 +19,7 @@ export interface EvalOptions {
   /** Replay mode: do not write run files or HISTORY rows. */
   noWrite?: boolean;
 }
-export interface EvalDeps { llm: Provider; prep: ImagePrep; now?: () => Date; log?: (s: string) => void; warn?: (s: string) => void }
+export interface EvalDeps { llm: Provider; /** Per-bill provider (replay/snapshot); `llm` is used for the run's model name. */ llmFor?: ProviderFor; prep: ImagePrep; now?: () => Date; log?: (s: string) => void; warn?: (s: string) => void }
 
 export interface BillRun {
   billId: string;
@@ -75,10 +77,13 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
     const imgPath = await findImage(opts.imagesDir, id);
     if (!imgPath) throw new Error(`No image for ${id} in ${opts.imagesDir}`);
     const bytes = new Uint8Array(await readFile(imgPath));
+    const llmForBill = deps.llmFor
+      ? deps.llmFor({ billId: id, promptVersion: opts.prompt ?? getPrompt('extract').version, imageSha256: createHash('sha256').update(bytes).digest('hex') })
+      : deps.llm;
     try {
       const r = await extractBill(
         { bytes, mime: MIMES[extname(imgPath).toLowerCase()] ?? 'image/jpeg', billId: id },
-        { llm: deps.llm, prep: deps.prep, ...(opts.prompt ? { promptVersion: opts.prompt } : {}) },
+        { llm: llmForBill, prep: deps.prep, ...(opts.prompt ? { promptVersion: opts.prompt } : {}) },
       );
       promptUsed = r.promptVersion;
       bills.push({
@@ -90,7 +95,7 @@ export async function runEval(opts: EvalOptions, deps: EvalDeps): Promise<EvalRe
     } catch (e) {
       // A failed extraction scores as all-wrong rather than aborting the run.
       const msg = e instanceof Error ? e.message : String(e);
-      if (/cache miss/.test(msg)) throw e instanceof Error ? e : new Error(msg);
+      if (e instanceof CacheMissError) throw e;
       bills.push({
         billId: id,
         level1: Object.entries(toLevel1(truth)).map(([field, t]) => ({ field, ok: false, pred: undefined, truth: t })),
