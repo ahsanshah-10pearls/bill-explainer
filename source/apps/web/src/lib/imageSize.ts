@@ -1,20 +1,21 @@
 /** EXIF orientation (1-8) from an APP1 segment starting at `start` (the TIFF data follows "Exif\0\0"). Bounds-checked. */
-function exifOrientation(b: Uint8Array, start: number, end: number): number {
+function exifOrientation(b: Uint8Array, start: number, end: number): number | null {
   const lim = Math.min(end, b.length);
   const t = start + 6; // TIFF header
-  if (t + 8 > lim) return 1;
-  if (!(b[start] === 0x45 && b[start + 1] === 0x78 && b[start + 2] === 0x69 && b[start + 3] === 0x66)) return 1;
+  if (t + 8 > lim) return null;
+  if (!(b[start] === 0x45 && b[start + 1] === 0x78 && b[start + 2] === 0x69 && b[start + 3] === 0x66
+    && b[start + 4] === 0 && b[start + 5] === 0)) return null;
   const le = b[t] === 0x49 && b[t + 1] === 0x49;
-  if (!le && !(b[t] === 0x4d && b[t + 1] === 0x4d)) return 1;
+  if (!le && !(b[t] === 0x4d && b[t + 1] === 0x4d)) return null;
   const r16 = (i: number) => (i + 2 > lim ? -1 : le ? b[i]! | (b[i + 1]! << 8) : (b[i]! << 8) | b[i + 1]!);
   const r32 = (i: number) =>
     i + 4 > lim ? -1 : le
       ? (b[i]! | (b[i + 1]! << 8) | (b[i + 2]! << 16) | (b[i + 3]! << 24)) >>> 0
       : ((b[i]! << 24) | (b[i + 1]! << 16) | (b[i + 2]! << 8) | b[i + 3]!) >>> 0;
   const ifd = r32(t + 4);
-  if (ifd < 0) return 1;
+  if (ifd < 0) return null;
   const count = r16(t + ifd);
-  if (count < 0) return 1;
+  if (count < 0) return null;
   for (let n = 0; n < count; n++) {
     const e = t + ifd + 2 + n * 12;
     if (r16(e) === 0x0112) {
@@ -23,7 +24,7 @@ function exifOrientation(b: Uint8Array, start: number, end: number): number {
     }
     if (e + 12 > lim) break;
   }
-  return 1;
+  return null;
 }
 
 /**
@@ -45,7 +46,7 @@ export function probeSize(b: Uint8Array): { width: number; height: number } | nu
       if (b[i] !== 0xff) { i++; continue; }
       const m = b[i + 1]!;
       if (m === 0xff) { i++; continue; }
-      if (m === 0xe1) orientation = exifOrientation(b, i + 4, i + 2 + u16(i + 2));
+      if (m === 0xe1) orientation = exifOrientation(b, i + 4, i + 2 + u16(i + 2)) ?? orientation;
       if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
         const h = u16(i + 5);
         const w = u16(i + 7);
