@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ModelError } from '@bill/core';
-import { handleLlmRequest, MAX_BODY_BYTES, resetRateLimit, checkRawLength } from '../server/llmProxy';
+import { handleLlmRequest, MAX_BODY_BYTES, resetRateLimit } from '../server/llmProxy';
 
 const body = { system: 's', parts: [{ text: 'hi' }], promptVersion: 'extract.v2' };
 
@@ -72,8 +72,38 @@ describe('hardening', () => {
     expect(seen).not.toHaveProperty('evil');
     expect(seen).not.toHaveProperty('model');
   });
-  it('rejects oversized raw bodies', async () => {
-    resetRateLimit();
-    expect(checkRawLength(MAX_BODY_BYTES + 1)).toBe(false);
+
+});
+describe('tools, json and history validation', () => {
+  beforeEach(() => resetRateLimit());
+  const run = async (extra: object) => {
+    let seen: Record<string, unknown> | undefined;
+    const llm = { generate: async (r: Record<string, unknown>) => { seen = r; return { text: 'ok', model: 'm' }; } };
+    const r = await handleLlmRequest({ body: { ...body, promptVersion: 'answer.v1', ...extra } as never, ip: 'v' }, {}, { answer: () => llm as never });
+    return { r, seen };
+  };
+  it('rejects non-boolean json', async () => { expect((await run({ json: 'yes' })).r.status).toBe(400); });
+  it('rejects unknown tools and replaces client definition with the server one', async () => {
+    expect((await run({ tools: [{ name: 'evil', description: '', parameters: {} }] })).r.status).toBe(400);
+    const { r, seen } = await run({ tools: [{ name: 'calculate', description: 'HACKED', parameters: {} }] });
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(seen!.tools)).not.toContain('HACKED');
+    expect((seen!.tools as { name: string }[])[0]!.name).toBe('calculate');
+  });
+  it('validates history roles, tool calls and results', async () => {
+    expect((await run({ history: [{ role: 'system', text: 'x' }] })).r.status).toBe(400);
+    expect((await run({ history: [{ role: 'assistant', text: 'x'.repeat(50_001) }] })).r.status).toBe(400);
+    expect((await run({ history: [{ role: 'assistant', toolCalls: [{ id: '1', name: 'rm', args: {} }] }] })).r.status).toBe(400);
+    const many = Array.from({ length: 21 }, (_, i) => ({ id: String(i), name: 'calculate', result: 1 }));
+    expect((await run({ history: [{ role: 'tool', results: many }] })).r.status).toBe(400);
+    expect((await run({ history: [{ role: 'user', parts: [{ text: 'x'.repeat(50_001) }] }] })).r.status).toBe(400);
+  });
+  it('accepts a valid tool round and strips unknown fields from turns', async () => {
+    const { r, seen } = await run({ history: [
+      { role: 'assistant', toolCalls: [{ id: '1', name: 'calculate', args: { expression: '1+1' }, extra: 1 }] },
+      { role: 'tool', results: [{ id: '1', name: 'calculate', result: 2, extra: 1 }] },
+    ] });
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(seen!.history)).not.toContain('extra');
   });
 });

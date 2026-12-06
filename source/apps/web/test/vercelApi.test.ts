@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Readable } from 'node:stream';
-import handler from '../api/llm';
+import handler from '../server/vercelHandler';
 
 function mockRes() {
   const r = { headers: {} as Record<string, string>, body: '', statusCode: 0,

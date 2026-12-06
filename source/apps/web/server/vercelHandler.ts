@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleLlmRequest, MAX_BODY_BYTES } from '../server/llmProxy';
+import { handleLlmRequest, MAX_BODY_BYTES } from './llmProxy';
 
 /** Vercel Node function: POST /api/llm. Keys come from the project's environment variables. */
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {

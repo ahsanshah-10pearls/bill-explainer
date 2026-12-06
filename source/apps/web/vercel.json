@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd ../.. && npm install",
-  "buildCommand": "npm run build && node scripts/bundleApi.mjs",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": { "api/llm.js": { "maxDuration": 120 } },
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]

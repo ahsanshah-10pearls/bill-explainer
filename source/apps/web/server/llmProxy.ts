@@ -1,5 +1,5 @@
 import {
-  buildAnswerProvidersFromEnv, buildProvidersFromEnv, getPrompt, specsFromEnv, webExtractEnv, webTimeoutEnv,
+  buildAnswerProvidersFromEnv, buildProvidersFromEnv, CALCULATE_TOOL, getPrompt, specsFromEnv, webExtractEnv, webTimeoutEnv,
   MissingApiKeyError, ModelError, RateLimitedError,
   type LlmRequest, type LlmResponse, type Part, type Provider, type Transport,
 } from '@bill/core';
@@ -38,9 +38,6 @@ function rateCheck(ip: string, now: number): number | null {
   return null;
 }
 
-/** True when a raw request body length is within the cap. */
-export const checkRawLength = (bytes: number): boolean => bytes <= MAX_BODY_BYTES;
-
 function fromBase64(s: string): Uint8Array {
   const bin = atob(s);
   const out = new Uint8Array(bin.length);
@@ -65,11 +62,45 @@ function checkParts(parts: unknown[]): string | null {
   return null;
 }
 
-function toHistory(history: unknown[]): LlmRequest['history'] {
-  return history.map((t) => {
-    const turn = t as { role?: string; parts?: PartWire[] };
-    return turn.role === 'user' && Array.isArray(turn.parts) ? { ...turn, parts: toParts(turn.parts) } : t;
-  }) as LlmRequest['history'];
+const ALLOWED_TOOLS = new Map([[CALCULATE_TOOL.name, CALCULATE_TOOL]]);
+const MAX_TOOL_RESULTS = 20;
+
+/** Validate and rebuild history turns from known shapes only; returns turns or an error message. */
+function parseHistory(history: unknown[]): { turns: LlmRequest['history'] } | { error: string } {
+  const turns: unknown[] = [];
+  for (const t of history) {
+    const o = t as Record<string, unknown> | null;
+    if (!o || typeof o !== 'object') return { error: 'Malformed history.' };
+    if (o.role === 'user') {
+      if (!Array.isArray(o.parts)) return { error: 'Malformed history.' };
+      const e = checkParts(o.parts);
+      if (e) return { error: e };
+      turns.push({ role: 'user', parts: toParts(o.parts as PartWire[]) });
+    } else if (o.role === 'assistant') {
+      if (o.text !== undefined && (typeof o.text !== 'string' || o.text.length > MAX_TEXT)) return { error: 'Malformed history.' };
+      const calls = o.toolCalls;
+      if (calls !== undefined && (!Array.isArray(calls) || calls.length > MAX_TOOL_RESULTS)) return { error: 'Malformed history.' };
+      for (const c of (calls ?? []) as Record<string, unknown>[]) {
+        if (!c || typeof c.name !== 'string' || !ALLOWED_TOOLS.has(c.name) || typeof c.id !== 'string') return { error: 'Unknown tool.' };
+      }
+      turns.push({
+        role: 'assistant', text: o.text,
+        toolCalls: calls && (calls as Record<string, unknown>[]).map((c) => ({
+          id: c.id, name: c.name, args: c.args,
+          ...(typeof c.thoughtSignature === 'string' ? { thoughtSignature: c.thoughtSignature } : {}),
+        })),
+      });
+    } else if (o.role === 'tool') {
+      const rs = o.results;
+      if (!Array.isArray(rs) || rs.length > MAX_TOOL_RESULTS) return { error: 'Malformed history.' };
+      for (const r of rs as Record<string, unknown>[]) {
+        if (!r || typeof r.name !== 'string' || !ALLOWED_TOOLS.has(r.name) || typeof r.id !== 'string') return { error: 'Unknown tool.' };
+        if (JSON.stringify(r.result ?? null).length > MAX_TEXT) return { error: 'Tool result too long.' };
+      }
+      turns.push({ role: 'tool', results: (rs as Record<string, unknown>[]).map((r) => ({ id: r.id, name: r.name, result: r.result })) });
+    } else return { error: 'Malformed history.' };
+  }
+  return { turns: turns as LlmRequest['history'] };
 }
 
 function promptAllowed(version: string): boolean {
@@ -99,12 +130,23 @@ export async function handleLlmRequest(
   if (b.system.length > MAX_SYSTEM) return bad('System prompt too long.');
   const partsErr = checkParts(b.parts);
   if (partsErr) return bad(partsErr);
-  if (b.history !== undefined && (!Array.isArray(b.history) || b.history.length > MAX_HISTORY)) return bad('History too long.');
-  if (Array.isArray(b.history)) {
-    for (const t of b.history as { parts?: unknown[] }[]) {
-      const e = Array.isArray(t?.parts) ? checkParts(t.parts) : null;
-      if (e) return bad(e);
+  if (b.json !== undefined && typeof b.json !== 'boolean') return bad('Malformed request.');
+  let tools: LlmRequest['tools'];
+  if (b.tools !== undefined) {
+    if (!Array.isArray(b.tools) || b.tools.length > ALLOWED_TOOLS.size) return bad('Unknown tool.');
+    tools = [];
+    for (const t of b.tools as { name?: unknown }[]) {
+      const def = typeof t?.name === 'string' ? ALLOWED_TOOLS.get(t.name) : undefined;
+      if (!def) return bad('Unknown tool.');
+      tools.push(def);
     }
+  }
+  let history: LlmRequest['history'];
+  if (b.history !== undefined) {
+    if (!Array.isArray(b.history) || b.history.length > MAX_HISTORY) return bad('History too long.');
+    const h = parseHistory(b.history);
+    if ('error' in h) return bad(h.error);
+    history = h.turns;
   }
   try {
     const extract = b.promptVersion.startsWith('extract');
@@ -117,9 +159,9 @@ export async function handleLlmRequest(
       system: b.system,
       parts: toParts(b.parts),
       json: b.json,
-      tools: b.tools,
+      tools,
       promptVersion: b.promptVersion,
-      history: b.history ? toHistory(b.history) : undefined,
+      history,
     } as LlmRequest;
     return { status: 200, body: await llm.generate(request) };
   } catch (e) {

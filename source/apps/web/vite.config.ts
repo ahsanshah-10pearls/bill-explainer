@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
 
 // The proxy is loaded through Vite's own module graph (core is TS source with .js specifiers).
-const MAX_RAW_BYTES = 9 * 1024 * 1024;
+const MAX_RAW_BYTES = 6 * 1024 * 1024;
 const sourceDir = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Dev-only middleware: POST /api/llm. Keys come from source/.env on the server, never the client. */
@@ -60,7 +60,8 @@ export default defineConfig({
         start_url: '/',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
