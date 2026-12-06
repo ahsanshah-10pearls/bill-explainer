@@ -20,11 +20,11 @@ describe('explainLineItems', () => {
     };
     const r = await explainLineItems(bill, 'en', { llm });
     expect(reqs).toHaveLength(1);
-    expect(reqs[0]!.promptVersion).toBe('explain.v1');
+    expect(reqs[0]!.promptVersion).toBe('explain.v2');
     expect(reqs[0]!.json).toBe(true);
     expect(reqs[0]!.tools).toBeUndefined();
     expect(Object.keys(r).sort()).toEqual(['charge:0', 'charge:1', 'charge:2', 'tax:0']);
-    expect(getPrompt('explain').version).toBe('explain.v1');
+    expect(getPrompt('explain').version).toBe('explain.v2');
   });
   it('asks for Urdu when lang is ur', async () => {
     let text = '';

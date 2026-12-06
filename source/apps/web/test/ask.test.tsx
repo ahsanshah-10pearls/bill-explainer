@@ -51,6 +51,11 @@ describe('HistoryChart', () => {
     expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(13);
     expect(container.querySelectorAll('[data-current="true"]')).toHaveLength(1);
   });
+  it('notes months with no printed units', () => {
+    const h = [{ month: '2026-01', units: null, bill_amount: null, payment_amount: null, payment_date: null, status: null }, { month: '2026-02', units: 50, bill_amount: null, payment_amount: null, payment_date: null, status: null }];
+    render(<HistoryChart history={h} billMonth="2026-02" />);
+    expect(screen.getByText('Units not printed for: Jan 26.')).toBeTruthy();
+  });
   it('handles an empty history', () => {
     render(<HistoryChart history={[]} billMonth={null} />);
     expect(screen.getByText('No usage history printed on this bill.')).toBeTruthy();

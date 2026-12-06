@@ -45,5 +45,12 @@ function llmProxy(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), llmProxy()],
+  // Core imports the Node builds of the csv libraries (they need Buffer); the browser builds are self-contained.
+  resolve: {
+    alias: [
+      { find: /^csv-parse\/sync$/, replacement: 'csv-parse/browser/esm/sync' },
+      { find: /^csv-stringify\/sync$/, replacement: 'csv-stringify/browser/esm/sync' },
+    ],
+  },
   test: { include: ['test/**/*.test.{ts,tsx}'] },
 });

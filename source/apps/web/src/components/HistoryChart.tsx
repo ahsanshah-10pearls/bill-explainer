@@ -6,6 +6,7 @@ const short = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1] ?? m.slice(5)}
 
 export function HistoryChart({ history, billMonth }: { history: HistoryRow[]; billMonth: string | null }) {
   const data = history.filter((h) => h.units != null).map((h) => ({ month: h.month, label: short(h.month), units: h.units as number }));
+  const missing = history.filter((h) => h.units == null).map((h) => short(h.month));
   if (!data.length) return <p className="text-sm text-slate-500">No usage history printed on this bill.</p>;
   const hasNegative = data.some((d) => d.units < 0);
   return (
@@ -26,6 +27,7 @@ export function HistoryChart({ history, billMonth }: { history: HistoryRow[]; bi
           </BarChart>
         </ResponsiveContainer>
       </div>
+      {missing.length > 0 && <p className="mt-1 text-xs text-slate-500">Units not printed for: {missing.join(', ')}.</p>}
       <p className="mt-1 text-xs text-slate-500">
         Green is this bill's month.{hasNegative ? ' Bars below the line are net export (units sent to the grid).' : ''}
       </p>

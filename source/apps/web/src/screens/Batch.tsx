@@ -18,6 +18,7 @@ export function Batch({ llm = browserProvider, prep = browserPrep, onBack }: { l
   const [t2, setT2] = useState<File>();
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [order, setOrder] = useState<string[]>([]);
+  const [unmatched, setUnmatched] = useState<string[]>([]);
   const [wait, setWait] = useState(0);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +52,8 @@ export function Batch({ llm = browserProvider, prep = browserPrep, onBack }: { l
       setOrder(ids);
       setStatus(Object.fromEntries(ids.map((id) => [id, 'Waiting' as Status])));
       const byStem = new Map(images.map((f) => [stem(f.name), f]));
+      const idSet = new Set(ids);
+      setUnmatched(images.filter((f) => !idSet.has(stem(f.name))).map((f) => f.name));
       const bills = await Promise.all(ids.flatMap((id) => {
         const f = byStem.get(id);
         return f ? [f.arrayBuffer().then((b) => ({
@@ -93,6 +96,9 @@ export function Batch({ llm = browserProvider, prep = browserPrep, onBack }: { l
       {picker('Bills folder', undefined, pickImages, true)}
       {picker('level1.csv template', '.csv,text/csv', (l) => setT1(l?.[0]))}
       {picker('level2.csv template', '.csv,text/csv', (l) => setT2(l?.[0]))}
+      {unmatched.length > 0 && (
+        <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{unmatched.length} unmatched file(s) with no template row: {unmatched.join(', ')}</p>
+      )}
       {images.length > 0 && <p className="text-xs text-slate-500">{images.length} image(s) found.</p>}
       <button type="button" disabled={!ready} onClick={start} className="rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white disabled:opacity-50">Start</button>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}

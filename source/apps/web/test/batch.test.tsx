@@ -92,3 +92,15 @@ describe('withRateLimitRetry', () => {
     await expect(p.generate({ system: '', parts: [], promptVersion: 'x' })).rejects.toBeInstanceOf(RateLimitedError);
   });
 });
+
+describe('Batch notes', () => {
+  it('lists image files that match no template row', async () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:q', revokeObjectURL: () => {} }));
+    render(<Batch llm={llmFor(ke0008)} prep={prep} />);
+    fireEvent.change(screen.getByLabelText('Bills folder'), { target: { files: [file('KESC_0002.png', 'a', 'image/png'), file('stray.png', 'a', 'image/png')] } });
+    fireEvent.change(screen.getByLabelText('level1.csv template'), { target: { files: [file('level1.csv', t1)] } });
+    fireEvent.change(screen.getByLabelText('level2.csv template'), { target: { files: [file('level2.csv', t2)] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    expect(await screen.findByText(/1 unmatched file\(s\).*stray\.png/)).toBeTruthy();
+  });
+});
