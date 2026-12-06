@@ -15,9 +15,10 @@ source/
 │   ├── answer/          answerQuestion(bill, question) -> text
 │   └── csv/             template read/write, JSON-in-CSV quoting
 ├── apps/web/            Vite + React + Tailwind PWA
+│   ├── server/          LLM key proxy (llmProxy.ts) + Vercel handler source
+│   └── api/llm.js       prebuilt Vercel function: regenerate with `npm -w @bill/web run bundle:api`
 ├── apps/cli/            Node CLI: generate, eval, check-submission
-├── api/                 serverless function(s) for the key proxy
-├── eval/                ground truth, scoring, run history
+├── eval/                ground truth, scoring, run history, replay cache
 ├── README.md
 └── .env.example
 ```
@@ -28,9 +29,10 @@ Submission root: `output/level1.csv`, `output/level2.csv`, `source/`, `demo/demo
 
 - `npm test`: vitest run (projects `packages/*`, `apps/*`)
 - `npm run typecheck`: tsc in every workspace
-- `npm run generate`: write `output/level1.csv` and `output/level2.csv` (not implemented yet)
-- `npm run eval`: score against ground truth (not implemented yet)
-- `npm run check-submission`: validate the submission (not implemented yet)
+- `npm run generate`: write `output/level1.csv` and `output/level2.csv`. Use `--refresh id,...` to bypass the cache. Only models in SUBMISSION_EXTRACT_MODELS are accepted.
+- `npm run eval -- --prompt extract.vN`: score against the verified ground truth. Use `--replay` for an offline, cache-only run (as CI does).
+- `npm run check-submission`: validate the submission.
+- `npm run dev:web`: the web app on http://localhost:5173.
 
 ## Architecture rules
 
