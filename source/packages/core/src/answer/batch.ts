@@ -5,6 +5,7 @@ import { getPrompt } from '../prompts/index.js';
 import { parseJsonObject } from '../extract/extract.js';
 import { ANSWER_FALLBACK, billContext, type AnswerDeps } from './common.js';
 import { guardAnswer } from './guard.js';
+import { ungroundedNumbers } from './grounding.js';
 import { routeQuestion } from './router.js';
 
 export interface StandardQuestion { question_id: string; question: string }
@@ -65,6 +66,39 @@ export async function answerStandard(b: ExtendedBill, qs: StandardQuestion[], de
   for (const q of qs) {
     const a = answers[q.question_id.toLowerCase()];
     out[q.question_id] = typeof a === 'string' && a.trim() ? guardAnswer(a.trim()) : ANSWER_FALLBACK;
+  }
+
+  const bad: Record<string, number[]> = {};
+  for (const q of qs) {
+    if (out[q.question_id] === ANSWER_FALLBACK) continue;
+    const u = ungroundedNumbers(out[q.question_id]!, b, all);
+    if (u.length) bad[q.question_id] = u;
+  }
+  const badIds = Object.keys(bad);
+  if (!badIds.length) return out;
+
+  const lines = badIds.map((id) => `${id}: ${bad[id]!.join(', ')}`).join('\n');
+  const fixText = JSON.stringify({
+    ...billContext(b), facts,
+    questions: qs.filter((q) => badIds.includes(q.question_id)).map(({ question_id, question }) => ({ question_id, question })),
+    ungrounded_numbers: bad,
+  });
+  try {
+    const fix = await deps.llm.generate({
+      ...base,
+      parts: [{ text: `${fixText}\n\nThese answers contain numbers that are not in the bill or facts:\n${lines}\nUse only numbers present in the facts or bill; copy them exactly. Return one JSON object mapping each of these question_ids to its corrected answer string.` }],
+    });
+    const p = parse(fix.text, badIds);
+    if (p.ok) {
+      for (const id of badIds) {
+        const a = p.answers[id.toLowerCase()];
+        if (typeof a !== 'string' || !a.trim()) continue;
+        const g = guardAnswer(a.trim());
+        if (!ungroundedNumbers(g, b, all).length) out[id] = g;
+      }
+    }
+  } catch {
+    // keep the original answers
   }
   return out;
 }
